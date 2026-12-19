@@ -1,4 +1,4 @@
-// cloud_redirect.so entry point
+// HexorCloudRedirect.so entry point
 
 #include "vtable_hook.h"
 
@@ -149,7 +149,8 @@ static void CleanLdPreload()
         size_t sep = val.find_first_of(": ", pos);
         if (sep == std::string::npos) sep = val.size();
         std::string entry = val.substr(pos, sep - pos);
-        if (!entry.empty() && entry.find("cloud_redirect") == std::string::npos)
+        if (!entry.empty() && entry.find("cloud_redirect") == std::string::npos &&
+            entry.find("HexorCloudRedirect") == std::string::npos)
         {
             if (!cleaned.empty()) cleaned += ':';
             cleaned += entry;
@@ -534,6 +535,22 @@ static bool SteamclientMapped()
     return found;
 }
 
+static bool HexorSteamToolMapped()
+{
+    FILE* f = fopen("/proc/self/maps", "r");
+    if (!f) return false;
+    char line[512];
+    bool found = false;
+    while (fgets(line, sizeof(line), f)) {
+        if (strstr(line, "HexorSteamTool.so")) {
+            found = true;
+            break;
+        }
+    }
+    fclose(f);
+    return found;
+}
+
 static void* DeferredInitThread(void*)
 {
     // Poll for steamclient.so -- under LD_PRELOAD we load before Steam has
@@ -584,12 +601,20 @@ static void OnLoad()
     if (proc != "steam" && !SteamclientMapped())
         return;
 
+    // HexorSteamTools owns the Linux Steam hooks when it is present. In that
+    // hosted mode CloudRedirect waits for CR_InitCloudSave instead of starting
+    // a second transport-vtable hooker from its constructor.
+    if (HexorSteamToolMapped()) {
+        DebugLog("[CR] OnLoad: HexorSteamTool host detected; waiting for CR_InitCloudSave\n");
+        return;
+    }
+
     // Clean ourselves from LD_PRELOAD so child processes don't inherit us
     CleanLdPreload();
 
     EnsureLogInit();
     DebugLog("[CR] OnLoad: target process (steam), spawning deferred init thread\n");
-    Log::Info("cloud_redirect.so active in process 'steam' (pid=%d)", getpid());
+    Log::Info("HexorCloudRedirect.so active in process 'steam' (pid=%d)", getpid());
 
     bool expected = false;
     if (g_hookAttempted.compare_exchange_strong(expected, true))
@@ -629,7 +654,7 @@ static void OnUnload()
         CloudHooks::BeginShutdown();
         VtableHook::RemoveHooks(g_vtableInfo);
         VtableHook::RemoveCloudEnabledHook(g_cloudEnabledInfo);
-        Log::Info("cloud_redirect.so unloaded");
+        Log::Info("HexorCloudRedirect.so unloaded");
     }
     if (g_debugFd >= 0)
         close(g_debugFd);

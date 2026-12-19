@@ -48,18 +48,18 @@ if ! flatpak list --runtime | grep -q "org.kde.Platform.*$RUNTIME_VERSION"; then
 fi
 
 # Check the binaries the manifest consumes
-if [ ! -f "$SCRIPT_DIR/cloud_redirect.so" ] || [ ! -f "$SCRIPT_DIR/cloud_redirect_cli" ]; then
+if [ ! -f "$SCRIPT_DIR/HexorCloudRedirect.so" ] || [ ! -f "$SCRIPT_DIR/HexorCloudRedirect_cli" ]; then
     echo ""
-    echo "Error: cloud_redirect.so and/or cloud_redirect_cli missing from $SCRIPT_DIR"
+    echo "Error: HexorCloudRedirect.so and/or HexorCloudRedirect_cli missing from $SCRIPT_DIR"
     echo ""
     echo "Build it first. Use GCC 12 so the result stays within glibc 2.31 for SteamOS:"
     echo "  cd $PROJECT_ROOT"
     echo "  mkdir -p build && cd build"
     echo "  cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc-12 -DCMAKE_CXX_COMPILER=g++-12"
-    echo "  make cloud_redirect cloud_redirect_cli"
-    echo "  cp cloud_redirect.so cloud_redirect_cli $SCRIPT_DIR/"
+    echo "  make cloud_redirect HexorCloudRedirect_cli"
+    echo "  cp HexorCloudRedirect.so HexorCloudRedirect_cli $SCRIPT_DIR/"
     echo ""
-    echo "Or copy a pre-built .so to: $SCRIPT_DIR/cloud_redirect.so"
+    echo "Or copy a pre-built .so to: $SCRIPT_DIR/HexorCloudRedirect.so"
     exit 1
 fi
 

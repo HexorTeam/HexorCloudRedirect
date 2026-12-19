@@ -287,14 +287,13 @@ static std::optional<CloudIntercept::RpcResult> DispatchCloudRpc(
 
 static std::atomic<bool> g_initFailed{false};
 
-static void EnsureInitialized() {
+static void EnsureInitialized(bool loadLegacySlssteam = true) {
     if (g_initialized.load(std::memory_order_acquire)) return;
     if (g_initFailed.load(std::memory_order_acquire)) return;
 
     static std::once_flag s_initFlag;
-    std::call_once(s_initFlag, []() {
-        // Initialize the intercept layer (parses SLSsteam config, loginusers.vdf)
-        CloudIntercept::InitLinux();
+    std::call_once(s_initFlag, [loadLegacySlssteam]() {
+        CloudIntercept::InitLinux(loadLegacySlssteam);
 
         std::string cloudRedirectRoot = XdgConfigHome() + "/CloudRedirect/";
         std::string storageRoot = cloudRedirectRoot + "storage";
@@ -552,6 +551,10 @@ static void EnsureInitialized() {
             LOG("[StartupSync] Cloud active; metadata will be fetched on-demand per app");
         }
     });
+}
+
+void CloudHooks::InitializeForHost() {
+    EnsureInitialized(false);
 }
 
 void CloudHooks::SetOriginals(void* origSlot5, void* origSlot7, void* origSlot8) {

@@ -114,6 +114,7 @@ if(WIN32)
     )
 else()
     set(PLATFORM_SOURCES
+        src/platform/linux/cr_api.cpp
         src/platform/linux/init.cpp
         src/platform/linux/vtable_hook.cpp
         src/platform/linux/cloud_hooks.cpp
@@ -139,7 +140,7 @@ add_library(cloud_redirect SHARED
     ${PROVIDER_SOURCES}
 )
 
-set_target_properties(cloud_redirect PROPERTIES PREFIX "")
+set_target_properties(cloud_redirect PROPERTIES PREFIX "" OUTPUT_NAME "HexorCloudRedirect")
 
 target_include_directories(cloud_redirect PRIVATE
     src/common
@@ -159,12 +160,12 @@ if(WIN32)
     )
     
     # CLI wrapper executable
-    add_executable(cloud_redirect_cli
+    add_executable(HexorCloudRedirect_cli
         src/platform/win/cli_main.cpp
     )
-    target_link_libraries(cloud_redirect_cli PRIVATE Shell32 Ole32)
+    target_link_libraries(HexorCloudRedirect_cli PRIVATE Shell32 Ole32)
     # Ensure DLL is built before CLI
-    add_dependencies(cloud_redirect_cli cloud_redirect)
+    add_dependencies(HexorCloudRedirect_cli cloud_redirect)
 
     # Standalone Steam Cloud file manager for a single AppID (default 760).
     add_executable(cloud760_tool
@@ -228,18 +229,18 @@ else()
         target_link_options(cloud_redirect PRIVATE -s)
     endif()
 
-    # CLI wrapper (32-bit loader for cloud_redirect.so)
-    add_executable(cloud_redirect_cli
+    # CLI wrapper (32-bit loader for HexorCloudRedirect.so)
+    add_executable(HexorCloudRedirect_cli
         src/platform/linux/cli_main.cpp
     )
-    target_link_libraries(cloud_redirect_cli PRIVATE dl)
+    target_link_libraries(HexorCloudRedirect_cli PRIVATE dl)
     if(LINUX_32BIT)
-        target_compile_options(cloud_redirect_cli PRIVATE -m32)
-        target_link_options(cloud_redirect_cli PRIVATE -m32)
+        target_compile_options(HexorCloudRedirect_cli PRIVATE -m32)
+        target_link_options(HexorCloudRedirect_cli PRIVATE -m32)
     endif()
-    add_dependencies(cloud_redirect_cli cloud_redirect)
+    add_dependencies(HexorCloudRedirect_cli cloud_redirect)
     if(CMAKE_BUILD_TYPE STREQUAL "Release")
-        target_link_options(cloud_redirect_cli PRIVATE -s)
+        target_link_options(HexorCloudRedirect_cli PRIVATE -s)
     endif()
 endif()
 
@@ -501,13 +502,13 @@ if(WIN32)
         COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_SOURCE_DIR}/build/Release"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "$<TARGET_FILE:cloud_redirect>"
-            "${CMAKE_SOURCE_DIR}/build/Release/cloud_redirect.dll"
+            "${CMAKE_SOURCE_DIR}/build/Release/HexorCloudRedirect.dll"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "$<TARGET_FILE:cloud_redirect_cli>"
-            "${CMAKE_SOURCE_DIR}/build/Release/cloud_redirect_cli.exe"
+            "$<TARGET_FILE:HexorCloudRedirect_cli>"
+            "${CMAKE_SOURCE_DIR}/build/Release/HexorCloudRedirect_cli.exe"
         COMMAND dotnet publish -c Release -r win-x64 --self-contained false -o bin/publish
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/ui
         COMMENT "Publishing CloudRedirect UI"
-        DEPENDS cloud_redirect cloud_redirect_cli
+        DEPENDS cloud_redirect HexorCloudRedirect_cli
     )
 endif()

@@ -130,8 +130,8 @@ void Deployer::checkPrerequisites()
     }
 
     QString crDir = crDataDir();
-    m_soDeployPath = crDir + "/cloud_redirect.so";
-    m_cliDeployPath = crDir + "/cloud_redirect_cli";
+    m_soDeployPath = crDir + "/HexorCloudRedirect.so";
+    m_cliDeployPath = crDir + "/HexorCloudRedirect_cli";
 
     QString appDir = QCoreApplication::applicationDirPath();
     QString bundledSo = QProcessEnvironment::systemEnvironment().value("CR_BUNDLED_SO");
@@ -139,21 +139,21 @@ void Deployer::checkPrerequisites()
 
     if (!bundledSo.isEmpty() && QFile::exists(bundledSo))
         m_soSourcePath = bundledSo;
-    else if (QFile::exists(appDir + "/cloud_redirect.so"))
-        m_soSourcePath = appDir + "/cloud_redirect.so";
-    else if (QFile::exists("/app/share/cloud_redirect/cloud_redirect.so"))
-        m_soSourcePath = "/app/share/cloud_redirect/cloud_redirect.so";
-    else if (QFile::exists(xdgDataHome() + "/cloud_redirect/cloud_redirect.so"))
-        m_soSourcePath = xdgDataHome() + "/cloud_redirect/cloud_redirect.so";
+    else if (QFile::exists(appDir + "/HexorCloudRedirect.so"))
+        m_soSourcePath = appDir + "/HexorCloudRedirect.so";
+    else if (QFile::exists("/app/share/cloud_redirect/HexorCloudRedirect.so"))
+        m_soSourcePath = "/app/share/cloud_redirect/HexorCloudRedirect.so";
+    else if (QFile::exists(xdgDataHome() + "/cloud_redirect/HexorCloudRedirect.so"))
+        m_soSourcePath = xdgDataHome() + "/cloud_redirect/HexorCloudRedirect.so";
 
     if (!bundledCli.isEmpty() && QFile::exists(bundledCli))
         m_cliSourcePath = bundledCli;
-    else if (QFile::exists(appDir + "/cloud_redirect_cli"))
-        m_cliSourcePath = appDir + "/cloud_redirect_cli";
-    else if (QFile::exists("/app/share/cloud_redirect/cloud_redirect_cli"))
-        m_cliSourcePath = "/app/share/cloud_redirect/cloud_redirect_cli";
-    else if (QFile::exists(xdgDataHome() + "/cloud_redirect/cloud_redirect_cli"))
-        m_cliSourcePath = xdgDataHome() + "/cloud_redirect/cloud_redirect_cli";
+    else if (QFile::exists(appDir + "/HexorCloudRedirect_cli"))
+        m_cliSourcePath = appDir + "/HexorCloudRedirect_cli";
+    else if (QFile::exists("/app/share/cloud_redirect/HexorCloudRedirect_cli"))
+        m_cliSourcePath = "/app/share/cloud_redirect/HexorCloudRedirect_cli";
+    else if (QFile::exists(xdgDataHome() + "/cloud_redirect/HexorCloudRedirect_cli"))
+        m_cliSourcePath = xdgDataHome() + "/cloud_redirect/HexorCloudRedirect_cli";
 
     m_alreadyDeployed = QFile::exists(m_soDeployPath);
 
@@ -209,7 +209,7 @@ void Deployer::checkPrerequisites()
     } else if (m_alreadyDeployed) {
         m_statusMessage = "CloudRedirect is deployed and active.";
     } else if (m_soSourcePath.isEmpty()) {
-        m_statusMessage = "cloud_redirect.so not found. Installation may be corrupted.";
+        m_statusMessage = "HexorCloudRedirect.so not found. Installation may be corrupted.";
     } else {
         m_statusMessage = "Ready to deploy.";
     }
@@ -235,14 +235,14 @@ bool Deployer::deploy()
     }
 
     if (m_soSourcePath.isEmpty()) {
-        m_statusMessage = "Cannot deploy: cloud_redirect.so not found. Installation may be corrupted.";
+        m_statusMessage = "Cannot deploy: HexorCloudRedirect.so not found. Installation may be corrupted.";
         emit statusMessageChanged();
         emit deployCompleted(false);
         return false;
     }
 
     if (!isElf32Bit(m_soSourcePath)) {
-        m_statusMessage = "Cannot deploy: cloud_redirect.so is not 32-bit, your compile is bad.";
+        m_statusMessage = "Cannot deploy: HexorCloudRedirect.so is not 32-bit, your compile is bad.";
         emit statusMessageChanged();
         emit deployCompleted(false);
         return false;
@@ -261,7 +261,7 @@ bool Deployer::deploy()
     }
 
     if (!QFile::copy(m_soSourcePath, m_soDeployPath)) {
-        m_statusMessage = "Failed to copy cloud_redirect.so to " + m_soDeployPath;
+        m_statusMessage = "Failed to copy HexorCloudRedirect.so to " + m_soDeployPath;
         emit statusMessageChanged();
         emit deployCompleted(false);
         return false;
@@ -277,7 +277,7 @@ bool Deployer::deploy()
             QFile::remove(m_cliDeployPath);
 
         if (!QFile::copy(m_cliSourcePath, m_cliDeployPath)) {
-            qWarning("Failed to copy cloud_redirect_cli to %s", qPrintable(m_cliDeployPath));
+            qWarning("Failed to copy HexorCloudRedirect_cli to %s", qPrintable(m_cliDeployPath));
         } else {
             QFile::setPermissions(m_cliDeployPath,
                 QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner |
@@ -306,7 +306,7 @@ bool Deployer::update()
     }
 
     if (!isElf32Bit(m_soSourcePath)) {
-        m_statusMessage = "Cannot update: cloud_redirect.so is not 32-bit, your compile is bad.";
+        m_statusMessage = "Cannot update: HexorCloudRedirect.so is not 32-bit, your compile is bad.";
         emit statusMessageChanged();
         return false;
     }
@@ -316,14 +316,14 @@ bool Deployer::update()
 
     if (QFile::exists(m_soDeployPath)) {
         if (!QFile::remove(m_soDeployPath)) {
-            m_statusMessage = "Cannot update: existing cloud_redirect.so is in use. Close Steam first.";
+            m_statusMessage = "Cannot update: existing HexorCloudRedirect.so is in use. Close Steam first.";
             emit statusMessageChanged();
             return false;
         }
     }
 
     if (!QFile::copy(m_soSourcePath, m_soDeployPath)) {
-        m_statusMessage = "Failed to update cloud_redirect.so";
+        m_statusMessage = "Failed to update HexorCloudRedirect.so";
         emit statusMessageChanged();
         return false;
     }

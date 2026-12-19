@@ -260,7 +260,7 @@ static uint32_t LoadAccountIdFromLoginUsers() {
 
 namespace CloudIntercept {
 
-void InitLinux() {
+void InitLinux(bool loadLegacySlssteam) {
     bool expected = false;
     if (!g_initDone.compare_exchange_strong(expected, true)) return;
 
@@ -279,10 +279,14 @@ void InitLinux() {
         g_accountId.store(accountId, std::memory_order_release);
     }
 
-    // Load namespace apps from SLSsteam config and watch for changes.
-    std::string watchedPath = LoadNamespaceAppsFromSLSsteam();
-    if (!watchedPath.empty()) {
-        std::thread(WatchSLSsteamConfig, watchedPath).detach();
+    if (loadLegacySlssteam) {
+        // Legacy standalone mode: load namespace apps from SLSsteam config.
+        std::string watchedPath = LoadNamespaceAppsFromSLSsteam();
+        if (!watchedPath.empty()) {
+            std::thread(WatchSLSsteamConfig, watchedPath).detach();
+        }
+    } else {
+        LOG("[Linux] Host mode: namespace apps supplied by HexorSteamTools");
     }
 }
 
@@ -292,10 +296,46 @@ bool IsNamespaceApp(uint32_t appId) {
 }
 
 void RegisterNamespaceApp(uint32_t appId) {
+    if (appId == 0) return;
     std::lock_guard<std::mutex> lock(g_nsMutex);
     if (g_namespaceApps.insert(appId).second) {
         LOG("[Linux] Dynamically registered namespace app: %u", appId);
     }
+}
+
+void AddNamespaceApp(uint32_t appId) {
+    RegisterNamespaceApp(appId);
+}
+
+void RemoveNamespaceApp(uint32_t appId) {
+    std::lock_guard<std::mutex> lock(g_nsMutex);
+    g_namespaceApps.erase(appId);
+}
+
+void SetNamespaceApps(const uint32_t* appIds, uint32_t count,
+                      size_t* outAdded, size_t* outRemoved) {
+    std::unordered_set<uint32_t> next;
+    for (uint32_t i = 0; i < count; ++i) {
+        if (appIds && appIds[i] != 0) next.insert(appIds[i]);
+    }
+
+    size_t added = 0;
+    size_t removed = 0;
+    {
+        std::lock_guard<std::mutex> lock(g_nsMutex);
+        for (uint32_t appId : next)
+            if (g_namespaceApps.insert(appId).second) ++added;
+        for (auto it = g_namespaceApps.begin(); it != g_namespaceApps.end();) {
+            if (next.count(*it) == 0) {
+                it = g_namespaceApps.erase(it);
+                ++removed;
+            } else {
+                ++it;
+            }
+        }
+    }
+    if (outAdded) *outAdded = added;
+    if (outRemoved) *outRemoved = removed;
 }
 
 bool HasNamespaceApps() {

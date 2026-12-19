@@ -10,15 +10,17 @@ public static class ThirdPartyDetector
     {
         "dwmapi.dll",      // OST + HubcapTools
         "xinput1_4.dll",   // OST alternate
-        "dwrite.dll",      // HubcapTools
+        "dwrite.dll",         // HubcapTools
+        "HexorSteamTool.dll", // HexorSteamTools direct deployment
     };
 
     // Compatible clients (allow deployment).
     private static readonly string[] CompatibleMarkers =
     {
-        "OpenSteamTool",  // OST
-        "HubcapTools",    // HubcapTools
-        "hubcaptools",    // HubcapTools (lowercase variant)
+        "HexorSteamTool",  // HexorSteamTools
+        "OpenSteamTool",   // legacy OST name
+        "HubcapTools",     // HubcapTools
+        "hubcaptools",     // HubcapTools (lowercase variant)
     };
 
     // Blacklisted clients

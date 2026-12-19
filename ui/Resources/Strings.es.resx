@@ -223,19 +223,19 @@ Selecciona la carpeta donde está instalado Steam.</value>
     <value>No encontrado</value>
   </data>
   <data name="Setup_DllNotEmbeddedMessage" xml:space="preserve">
-    <value>cloud_redirect.dll no está incluida en esta compilación.
+    <value>HexorCloudRedirect.dll no está incluida en esta compilación.
 
 Recompila la interfaz después de compilar la DLL de C++.</value>
   </data>
   <data name="Setup_ConfirmDeploy" xml:space="preserve">
-    <value>Esto desplegará cloud_redirect.dll en tu carpeta de Steam.
+    <value>Esto desplegará HexorCloudRedirect.dll en tu carpeta de Steam.
 
 Si Steam está en ejecución, se cerrará automáticamente.
 
 ¿Continuar?</value>
   </data>
   <data name="Setup_ConfirmUninstall" xml:space="preserve">
-    <value>Esto eliminará cloud_redirect.dll de tu carpeta de Steam.
+    <value>Esto eliminará HexorCloudRedirect.dll de tu carpeta de Steam.
 
 Si Steam está en ejecución, se cerrará automáticamente.
 
@@ -384,7 +384,7 @@ Si omites esto, las partidas se almacenarán localmente en tu carpeta de Steam.<
     <value>DLL actualizada</value>
   </data>
   <data name="Dashboard_DllUpdatedRestartPrompt" xml:space="preserve">
-    <value>cloud_redirect.dll ha sido actualizada.
+    <value>HexorCloudRedirect.dll ha sido actualizada.
 
 ¿Reiniciar Steam ahora?</value>
   </data>
@@ -1244,10 +1244,10 @@ Esto puede causar pérdida de datos en algunos casos.
   </data>
 
   <data name="EmbeddedDll_NotEmbedded" xml:space="preserve">
-    <value>cloud_redirect.dll no está incluida en esta compilación</value>
+    <value>HexorCloudRedirect.dll no está incluida en esta compilación</value>
   </data>
   <data name="EmbeddedDll_InUse" xml:space="preserve">
-    <value>cloud_redirect.dll está en uso (cierra Steam primero)</value>
+    <value>HexorCloudRedirect.dll está en uso (cierra Steam primero)</value>
   </data>
 
   <data name="Common_Info" xml:space="preserve">
@@ -1575,10 +1575,10 @@ Esto puede causar pérdida de datos en algunos casos.
     <value>CloudRedirect es cargado por tu cliente de Steam de terceros. Solo se despliega la DLL principal.</value>
   </data>
   <data name="Setup_Description_ThirdParty" xml:space="preserve">
-    <value>Despliega cloud_redirect.dll en tu carpeta de Steam. Tu cliente de terceros (OST, HubcapTools, etc.) la cargará automáticamente -- no se necesitan otros parches.</value>
+    <value>Despliega HexorCloudRedirect.dll en tu carpeta de Steam. Tu cliente de terceros (OST, HubcapTools, etc.) la cargará automáticamente -- no se necesitan otros parches.</value>
   </data>
   <data name="Setup_ConfirmDeployThirdParty" xml:space="preserve">
-    <value>Esto desplegará cloud_redirect.dll en tu directorio de Steam. Tu cliente de terceros la cargará en el próximo inicio. ¿Continuar?</value>
+    <value>Esto desplegará HexorCloudRedirect.dll en tu directorio de Steam. Tu cliente de terceros la cargará en el próximo inicio. ¿Continuar?</value>
   </data>
 
   <!-- ═══════════════════════════════════════════════════════════════════ -->

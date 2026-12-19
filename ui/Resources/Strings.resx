@@ -196,10 +196,10 @@
     <value>Apply patches and deploy CloudRedirect to your Steam installation.</value>
   </data>
   <data name="Setup_Description_ThirdParty" xml:space="preserve">
-    <value>Deploy cloud_redirect.dll to your Steam folder. Your third-party client (OST, HubcapTools, etc.) will load it automatically - no other patches needed.</value>
+    <value>Deploy HexorCloudRedirect.dll to your Steam folder. Your third-party client (OST, HubcapTools, etc.) will load it automatically - no other patches needed.</value>
   </data>
   <data name="Setup_ConfirmDeployThirdParty" xml:space="preserve">
-    <value>This will deploy cloud_redirect.dll to your Steam directory. Your third-party client will load it on next launch. Continue?</value>
+    <value>This will deploy HexorCloudRedirect.dll to your Steam directory. Your third-party client will load it on next launch. Continue?</value>
   </data>
   <data name="Setup_ShowDiagnostics" xml:space="preserve">
     <value>Show Diagnostics</value>
@@ -320,19 +320,19 @@ Please select the folder where Steam is installed.</value>
     <value>Not Found</value>
   </data>
   <data name="Setup_DllNotEmbeddedMessage" xml:space="preserve">
-    <value>cloud_redirect.dll is not embedded in this build.
+    <value>HexorCloudRedirect.dll is not embedded in this build.
 
 Rebuild the UI after building the C++ DLL.</value>
   </data>
   <data name="Setup_ConfirmDeploy" xml:space="preserve">
-    <value>This will deploy cloud_redirect.dll to your Steam folder.
+    <value>This will deploy HexorCloudRedirect.dll to your Steam folder.
 
 If Steam is running, it will be closed automatically.
 
 Continue?</value>
   </data>
   <data name="Setup_ConfirmUninstall" xml:space="preserve">
-    <value>This will delete cloud_redirect.dll from your Steam folder.
+    <value>This will delete HexorCloudRedirect.dll from your Steam folder.
 
 If Steam is running, it will be closed automatically.
 
@@ -486,7 +486,7 @@ If you skip this, saves will be stored locally in your Steam folder.</value>
     <value>DLL Updated</value>
   </data>
   <data name="Dashboard_DllUpdatedRestartPrompt" xml:space="preserve">
-    <value>cloud_redirect.dll has been updated.
+    <value>HexorCloudRedirect.dll has been updated.
 
 Restart Steam now?</value>
   </data>
@@ -1541,10 +1541,10 @@ Are you sure?</value>
   <!-- EmbeddedDll.cs                                                     -->
   <!-- ═══════════════════════════════════════════════════════════════════ -->
   <data name="EmbeddedDll_NotEmbedded" xml:space="preserve">
-    <value>cloud_redirect.dll is not embedded in this build</value>
+    <value>HexorCloudRedirect.dll is not embedded in this build</value>
   </data>
   <data name="EmbeddedDll_InUse" xml:space="preserve">
-    <value>cloud_redirect.dll is in use (close Steam first)</value>
+    <value>HexorCloudRedirect.dll is in use (close Steam first)</value>
   </data>
 
   <!-- ═══════════════════════════════════════════════════════════════════ -->

@@ -6,12 +6,12 @@ using CloudRedirect.Resources;
 namespace CloudRedirect.Services;
 
 /// <summary>
-/// Provides access to the cloud_redirect.dll embedded inside this assembly.
+/// Provides access to the HexorCloudRedirect.dll embedded inside this assembly.
 /// All DLL deploy operations should go through this class.
 /// </summary>
 internal static class EmbeddedDll
 {
-    private const string ResourceName = "cloud_redirect.dll";
+    private const string ResourceName = "HexorCloudRedirect.dll";
     private static string? _cachedEmbeddedHash;
 
     /// <summary>
@@ -67,7 +67,7 @@ internal static class EmbeddedDll
     }
 
     /// <summary>
-    /// Atomically deploys the embedded cloud_redirect.dll to the given destination path.
+    /// Atomically deploys the embedded HexorCloudRedirect.dll to the given destination path.
     /// Routes through FileUtils.AtomicWriteAllBytes so the bytes are forced
     /// out of the OS page cache (FlushFileBuffers) before the .tmp is
     /// renamed over destPath -- without that, a power loss between the

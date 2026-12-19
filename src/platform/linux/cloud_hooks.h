@@ -19,6 +19,10 @@ namespace CloudHooks
     // protobuf serializer. Call after ResolveProtobufHelpers succeeds.
     void InstallGamesPlayedObserver(uintptr_t steamclientBase, size_t steamclientSize);
 
+    // Initialize storage and RPC handlers for an external host. This path does not
+    // read SLSsteam config or install CloudRedirect's own transport hooks.
+    void InitializeForHost();
+
     // Signal hooks to stop and wait for in-flight calls to drain.
     void BeginShutdown();
 }

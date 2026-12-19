@@ -115,7 +115,7 @@ void Backend::detectSteamPath()
     m_storagePath = crConfigDir() + "/storage";
 
     m_deployed = false;
-    QString crPath = crDataDir() + "/cloud_redirect.so";
+    QString crPath = crDataDir() + "/HexorCloudRedirect.so";
     m_deployed = QFile::exists(crPath);
 
     // Parse account ID from loginusers.vdf (MostRecent > AutoLogin > Timestamp)
@@ -2167,11 +2167,11 @@ QVariantMap Backend::checkProviderCredentials(const QString &provider) const
     return out;
 }
 
-// Locate the deployed CLI (crDataDir()/cloud_redirect_cli). It's a 32-bit
+// Locate the deployed CLI (crDataDir()/HexorCloudRedirect_cli). It's a 32-bit
 // binary run on the host via flatpak-spawn, so resolve the host path.
 QString Backend::cliExecutablePath() const
 {
-    QString deployed = crDataDir() + "/cloud_redirect_cli";
+    QString deployed = crDataDir() + "/HexorCloudRedirect_cli";
     if (QFile::exists(deployed))
         return deployed;
 
@@ -2181,8 +2181,8 @@ QString Backend::cliExecutablePath() const
         if (!bundledEnv.isEmpty() && QFile::exists(bundledEnv))
             return bundledEnv;
         const QStringList candidates = {
-            QCoreApplication::applicationDirPath() + "/cloud_redirect_cli",
-            xdgDataHome() + "/cloud_redirect/cloud_redirect_cli",
+            QCoreApplication::applicationDirPath() + "/HexorCloudRedirect_cli",
+            xdgDataHome() + "/cloud_redirect/HexorCloudRedirect_cli",
         };
         for (const QString &c : candidates) {
             if (QFile::exists(c))
@@ -2195,10 +2195,10 @@ QString Backend::cliExecutablePath() const
     const QString bundledEnv = qEnvironmentVariable("CR_BUNDLED_CLI");
     if (!bundledEnv.isEmpty() && QFile::exists(bundledEnv))
         source = bundledEnv;
-    else if (QFile::exists(QCoreApplication::applicationDirPath() + "/cloud_redirect_cli"))
-        source = QCoreApplication::applicationDirPath() + "/cloud_redirect_cli";
-    else if (QFile::exists("/app/share/cloud_redirect/cloud_redirect_cli"))
-        source = "/app/share/cloud_redirect/cloud_redirect_cli";
+    else if (QFile::exists(QCoreApplication::applicationDirPath() + "/HexorCloudRedirect_cli"))
+        source = QCoreApplication::applicationDirPath() + "/HexorCloudRedirect_cli";
+    else if (QFile::exists("/app/share/cloud_redirect/HexorCloudRedirect_cli"))
+        source = "/app/share/cloud_redirect/HexorCloudRedirect_cli";
 
     if (!source.isEmpty()) {
         QDir().mkpath(crDataDir());

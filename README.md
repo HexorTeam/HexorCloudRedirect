@@ -82,7 +82,7 @@ cmake -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 ```
 
-This builds both the C++ DLL (`build/Release/cloud_redirect.dll`) and publishes the WPF app (`ui/bin/publish/CloudRedirect.exe`). The DLL is automatically embedded into the executable.
+This builds both the C++ DLL (`build/Release/HexorCloudRedirect.dll`) and publishes the WPF app (`ui/bin/publish/HexorCloudRedirect.exe`). The DLL is automatically embedded into the executable.
 
 Or don't build it? Building Windows apps is pain.
 

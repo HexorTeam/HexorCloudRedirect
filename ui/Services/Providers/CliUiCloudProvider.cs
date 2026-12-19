@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace CloudRedirect.Services.Providers;
 
-/// <summary>Delegates to cloud_redirect_cli.exe for gdrive/onedrive providers.</summary>
+/// <summary>Delegates to HexorCloudRedirect_cli.exe for gdrive/onedrive providers.</summary>
 internal sealed class CliUiCloudProvider : IUiCloudProvider
 {
     private readonly string _provider; // "gdrive" or "onedrive"

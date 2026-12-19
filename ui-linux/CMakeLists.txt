@@ -47,19 +47,19 @@ message(STATUS "CloudRedirect UI version: ${CR_VERSION}")
 
 find_package(Qt6 REQUIRED COMPONENTS Core Quick QuickControls2 DBus Network)
 
-qt_add_executable(cloud-redirect-ui
+qt_add_executable(HexorCloudRedirect
     src/main.cpp
     src/backend.cpp
     src/deployer.cpp
     src/oauthservice.cpp
 )
 
-qt_add_resources(cloud-redirect-ui "appicon"
+qt_add_resources(HexorCloudRedirect "appicon"
     PREFIX /icons
     FILES src/cloudredirect.png
 )
 
-qt_add_qml_module(cloud-redirect-ui
+qt_add_qml_module(HexorCloudRedirect
     URI CloudRedirect
     VERSION 1.0
     RESOURCE_PREFIX /
@@ -74,18 +74,18 @@ qt_add_qml_module(cloud-redirect-ui
         qml/pages/MigrationPage.qml
 )
 
-target_include_directories(cloud-redirect-ui PRIVATE src)
+target_include_directories(HexorCloudRedirect PRIVATE src)
 
-target_compile_definitions(cloud-redirect-ui PRIVATE
+target_compile_definitions(HexorCloudRedirect PRIVATE
     CR_VERSION="${CR_VERSION}"
 )
 
-target_link_libraries(cloud-redirect-ui PRIVATE
+target_link_libraries(HexorCloudRedirect PRIVATE
     Qt6::Quick
     Qt6::QuickControls2
     Qt6::DBus
     Qt6::Network
 )
 
-install(TARGETS cloud-redirect-ui DESTINATION bin)
+install(TARGETS HexorCloudRedirect DESTINATION bin)
 install(FILES dbus/org.cloudredirect.service.xml DESTINATION share/dbus-1/interfaces)

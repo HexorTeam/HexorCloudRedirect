@@ -28,7 +28,7 @@ public partial class NewsPage : Page
         {
             var steamPath = Services.SteamDetector.FindSteamPath();
             if (steamPath == null) return (steamPath: (string?)null, needsUpdate: false);
-            var dllPath = Path.Combine(steamPath, "cloud_redirect.dll");
+            var dllPath = Path.Combine(steamPath, "HexorCloudRedirect.dll");
             if (!File.Exists(dllPath)) return (steamPath, needsUpdate: false);
             return (steamPath, needsUpdate: Services.EmbeddedDll.IsDeployedCurrent(dllPath) == false);
         });
@@ -87,7 +87,7 @@ public partial class NewsPage : Page
                 });
             }
 
-            var destPath = Path.Combine(_steamPath, "cloud_redirect.dll");
+            var destPath = Path.Combine(_steamPath, "HexorCloudRedirect.dll");
             var error = await Task.Run(() => Services.EmbeddedDll.DeployTo(destPath));
 
             if (error != null)

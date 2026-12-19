@@ -1486,6 +1486,6 @@ int CloudRedirect_CliMain(int argc, char** argv) {
     if (CloudRedirectCli::IsCliMode(argc, argv)) {
         return CloudRedirectCli::RunCli(argc, argv);
     }
-    fprintf(stderr, "Usage: cloud_redirect_cli <command> [args...]\n");
+    fprintf(stderr, "Usage: HexorCloudRedirect_cli <command> [args...]\n");
     return 1;
 }

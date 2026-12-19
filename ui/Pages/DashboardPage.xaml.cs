@@ -47,7 +47,7 @@ public partial class DashboardPage : Page
 
             if (steamPath != null)
             {
-                var dllPath = Path.Combine(steamPath, "cloud_redirect.dll");
+                var dllPath = Path.Combine(steamPath, "HexorCloudRedirect.dll");
                 dllExists = File.Exists(dllPath);
                 if (dllExists)
                     dllCurrent = Services.EmbeddedDll.IsDeployedCurrent(dllPath);
@@ -341,7 +341,7 @@ public partial class DashboardPage : Page
 
             DllStatus.Text = S.Get("Dashboard_Updating");
 
-            var destPath = Path.Combine(_steamPath, "cloud_redirect.dll");
+            var destPath = Path.Combine(_steamPath, "HexorCloudRedirect.dll");
             var error = await Task.Run(() => Services.EmbeddedDll.DeployTo(destPath));
 
             if (error != null)

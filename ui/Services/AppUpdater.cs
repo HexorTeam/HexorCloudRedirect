@@ -112,12 +112,12 @@ internal static class AppUpdater
             foreach (var asset in assets.EnumerateArray())
             {
                 var name = asset.GetProperty("name").GetString() ?? "";
-                if (name.Equals("CloudRedirect.exe", StringComparison.OrdinalIgnoreCase))
+                if (name.Equals("HexorCloudRedirect.exe", StringComparison.OrdinalIgnoreCase))
                 {
                     downloadUrl = asset.GetProperty("browser_download_url").GetString();
                     assetName = name;
                 }
-                else if (name.Equals("CloudRedirect.exe.sha256", StringComparison.OrdinalIgnoreCase))
+                else if (name.Equals("HexorCloudRedirect.exe.sha256", StringComparison.OrdinalIgnoreCase))
                 {
                     sha256Url = asset.GetProperty("browser_download_url").GetString();
                 }
@@ -193,7 +193,7 @@ internal static class AppUpdater
     /// </summary>
     internal static async Task<string?> DownloadAndApplyAsync(string downloadUrl, Action<int, string>? onProgress = null)
     {
-        var tempPath = Path.Combine(Path.GetTempPath(), $"CloudRedirect_{Guid.NewGuid():N}.exe");
+        var tempPath = Path.Combine(Path.GetTempPath(), $"HexorCloudRedirect_{Guid.NewGuid():N}.exe");
         try
         {
             onProgress?.Invoke(0, "Downloading update...");

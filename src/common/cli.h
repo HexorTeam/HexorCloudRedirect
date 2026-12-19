@@ -3,8 +3,8 @@
 // for provider management operations (auth, list apps, etc.)
 //
 // Usage:
-//   Windows: cloud_redirect_cli.exe <command> [args...]
-//   Linux:   cloud_redirect_cli <command> [args...]
+//   Windows: HexorCloudRedirect_cli.exe <command> [args...]
+//   Linux:   HexorCloudRedirect_cli <command> [args...]
 //
 // Commands:
 // Subcommands: auth-status, authenticate, list-remote-apps, delete-remote-app, list-blobs, delete-blobs

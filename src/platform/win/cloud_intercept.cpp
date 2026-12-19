@@ -3871,7 +3871,7 @@ static bool IsSelfUnlockingLua(const std::string& filePath, uint32_t appId) {
 }
 
 
-// DLL auto-update: check GitHub for a newer cloud_redirect.dll, replace on disk.
+// DLL auto-update: check GitHub for a newer HexorCloudRedirect.dll, replace on disk.
 
 static bool ParseVersion(const std::string& s, int out[3]) {
     // "2.0.3" or "v2.0.3" ΓåÆ {2, 0, 3}
@@ -4048,9 +4048,9 @@ static void TryAutoUpdateDll() {
         std::string dllUrl, hashUrl;
         for (size_t j = 0; j < assets.size(); j++) {
             std::string name = assets[j]["name"].str();
-            if (name == "cloud_redirect.dll")
+            if (name == "HexorCloudRedirect.dll")
                 dllUrl = assets[j]["browser_download_url"].str();
-            else if (name == "cloud_redirect.dll.sha256")
+            else if (name == "HexorCloudRedirect.dll.sha256")
                 hashUrl = assets[j]["browser_download_url"].str();
         }
         if (dllUrl.empty()) continue;
@@ -4062,7 +4062,7 @@ static void TryAutoUpdateDll() {
     }
 
     if (bestTag.empty()) {
-        LOG("[AutoUpdate] No suitable release found with cloud_redirect.dll asset");
+        LOG("[AutoUpdate] No suitable release found with HexorCloudRedirect.dll asset");
         WinHttpCloseHandle(hSession);
         return;
     }

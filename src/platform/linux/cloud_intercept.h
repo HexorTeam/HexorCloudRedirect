@@ -6,8 +6,9 @@
 
 namespace CloudIntercept {
 
-// Initialize the Linux intercept layer (reads SLSsteam config, loginusers.vdf)
-void InitLinux();
+// Initialize the Linux intercept layer. When loadLegacySlssteam is false, app
+// registration is supplied by the host through CR_SetApps instead of SLSsteam.
+void InitLinux(bool loadLegacySlssteam = true);
 
 // Check if an appId is a managed namespace app (from SLSsteam AdditionalApps)
 bool IsNamespaceApp(uint32_t appId);
@@ -16,8 +17,11 @@ bool HasNamespaceApps();
 // Snapshot of all managed namespace app IDs.
 std::vector<uint32_t> GetNamespaceApps();
 
-// Dynamically register an app as a namespace app
-void RegisterNamespaceApp(uint32_t appId);
+// Register a namespace app directly, bypassing legacy config discovery.
+void AddNamespaceApp(uint32_t appId);
+void RemoveNamespaceApp(uint32_t appId);
+void SetNamespaceApps(const uint32_t* appIds, uint32_t count,
+                      size_t* outAdded, size_t* outRemoved);
 
 // Get the Steam installation path (with trailing slash)
 std::string GetSteamPath();

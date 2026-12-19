@@ -4,6 +4,8 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <AssemblyName>HexorCloudRedirect</AssemblyName>
+    <RootNamespace>CloudRedirect</RootNamespace>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -38,10 +40,10 @@
        checkout. -->
   <Target Name="CopyNativeDll" BeforeTargets="BeforeBuild">
     <PropertyGroup>
-      <NativeDllSource>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\build\Release\cloud_redirect.dll'))</NativeDllSource>
-      <NativeDllDest>$(MSBuildProjectDirectory)\Resources\cloud_redirect.dll</NativeDllDest>
-      <NativeCliSource>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\build\Release\cloud_redirect_cli.exe'))</NativeCliSource>
-      <NativeCliDest>$(MSBuildProjectDirectory)\Resources\cloud_redirect_cli.exe</NativeCliDest>
+      <NativeDllSource>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\build\Release\HexorCloudRedirect.dll'))</NativeDllSource>
+      <NativeDllDest>$(MSBuildProjectDirectory)\Resources\HexorCloudRedirect.dll</NativeDllDest>
+      <NativeCliSource>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\build\Release\HexorCloudRedirect_cli.exe'))</NativeCliSource>
+      <NativeCliDest>$(MSBuildProjectDirectory)\Resources\HexorCloudRedirect_cli.exe</NativeCliDest>
     </PropertyGroup>
     <MakeDir Directories="$(MSBuildProjectDirectory)\Resources" Condition="!Exists('$(MSBuildProjectDirectory)\Resources')" />
     <Copy SourceFiles="$(NativeDllSource)" DestinationFiles="$(NativeDllDest)"
@@ -51,14 +53,14 @@
           Condition="Exists('$(NativeCliSource)')"
           SkipUnchangedFiles="true" />
     <ItemGroup Condition="Exists('$(NativeDllDest)')">
-      <EmbeddedResource Include="$(NativeDllDest)" LogicalName="cloud_redirect.dll" />
+      <EmbeddedResource Include="$(NativeDllDest)" LogicalName="HexorCloudRedirect.dll" />
     </ItemGroup>
     <ItemGroup Condition="Exists('$(NativeCliDest)')">
-      <EmbeddedResource Include="$(NativeCliDest)" LogicalName="cloud_redirect_cli.exe" />
+      <EmbeddedResource Include="$(NativeCliDest)" LogicalName="HexorCloudRedirect_cli.exe" />
     </ItemGroup>
-    <Warning Text="cloud_redirect.dll not found at $(NativeDllSource) — embedded resource will be stale or missing"
+    <Warning Text="HexorCloudRedirect.dll not found at $(NativeDllSource) — embedded resource will be stale or missing"
              Condition="!Exists('$(NativeDllSource)')" />
-    <Warning Text="cloud_redirect_cli.exe not found at $(NativeCliSource) — embedded CLI will be stale or missing"
+    <Warning Text="HexorCloudRedirect_cli.exe not found at $(NativeCliSource) — embedded CLI will be stale or missing"
              Condition="!Exists('$(NativeCliSource)')" />
   </Target>
 

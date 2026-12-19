@@ -1,4 +1,4 @@
-// Linux CLI wrapper: dlopens cloud_redirect.so and calls CloudRedirect_CliMain.
+// Linux CLI wrapper: dlopens HexorCloudRedirect.so and calls CloudRedirect_CliMain.
 // Mirrors src/platform/win/cli_main.cpp. Must be 32-bit to load the 32-bit .so.
 
 #include <dlfcn.h>
@@ -10,12 +10,12 @@
 
 typedef int (*CliMainFn)(int argc, char** argv);
 
-// Resolve cloud_redirect.so next to this executable, else the loader search path.
+// Resolve HexorCloudRedirect.so next to this executable, else the loader search path.
 static void resolveSoPath(char* out, size_t outSize) {
     char exePath[PATH_MAX];
     ssize_t len = readlink("/proc/self/exe", exePath, sizeof(exePath) - 1);
     if (len <= 0) {
-        snprintf(out, outSize, "cloud_redirect.so");
+        snprintf(out, outSize, "HexorCloudRedirect.so");
         return;
     }
     exePath[len] = '\0';
@@ -23,9 +23,9 @@ static void resolveSoPath(char* out, size_t outSize) {
     char* lastSlash = strrchr(exePath, '/');
     if (lastSlash) {
         *(lastSlash + 1) = '\0';
-        snprintf(out, outSize, "%scloud_redirect.so", exePath);
+        snprintf(out, outSize, "%sHexorCloudRedirect.so", exePath);
     } else {
-        snprintf(out, outSize, "cloud_redirect.so");
+        snprintf(out, outSize, "HexorCloudRedirect.so");
     }
 }
 
@@ -36,7 +36,7 @@ int main(int argc, char** argv) {
     void* handle = dlopen(soPath, RTLD_NOW | RTLD_LOCAL);
     if (!handle) {
         // Fall back to loader search path (LD_LIBRARY_PATH / rpath).
-        handle = dlopen("cloud_redirect.so", RTLD_NOW | RTLD_LOCAL);
+        handle = dlopen("HexorCloudRedirect.so", RTLD_NOW | RTLD_LOCAL);
     }
     if (!handle) {
         fprintf(stderr, "Error: Cannot load %s (%s)\n", soPath, dlerror());

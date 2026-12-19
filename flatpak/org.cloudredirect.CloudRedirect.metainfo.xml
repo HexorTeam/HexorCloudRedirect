@@ -23,7 +23,7 @@
   <developer_name>Selectively11</developer_name>
   
   <provides>
-    <binary>cloud-redirect-ui</binary>
+    <binary>HexorCloudRedirect</binary>
   </provides>
   
   <requires>

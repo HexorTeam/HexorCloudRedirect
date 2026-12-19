@@ -1,4 +1,4 @@
-// cloud_redirect_cli.exe - Windows CLI wrapper for cloud_redirect.dll
+// HexorCloudRedirect_cli.exe - Windows CLI wrapper for HexorCloudRedirect.dll
 // This tiny executable loads the DLL and calls the CLI entry point.
 
 #define WIN32_LEAN_AND_MEAN
@@ -20,9 +20,9 @@ int main(int argc, char** argv) {
     // Replace exe name with dll name
     char* lastSlash = strrchr(dllPath, '\\');
     if (lastSlash) {
-        strcpy(lastSlash + 1, "cloud_redirect.dll");
+        strcpy(lastSlash + 1, "HexorCloudRedirect.dll");
     } else {
-        strcpy(dllPath, "cloud_redirect.dll");
+        strcpy(dllPath, "HexorCloudRedirect.dll");
     }
     
     HMODULE hDll = LoadLibraryA(dllPath);
@@ -39,8 +39,8 @@ int main(int argc, char** argv) {
     }
     
     // Prepend "--cli" to arguments if not already present
-    // Allows: cloud_redirect_cli auth-status gdrive
-    // Instead of: cloud_redirect_cli --cli auth-status gdrive
+    // Allows: HexorCloudRedirect_cli auth-status gdrive
+    // Instead of: HexorCloudRedirect_cli --cli auth-status gdrive
     int exitCode;
     if (argc >= 2 && strcmp(argv[1], "--cli") == 0) {
         exitCode = cliMain(argc, argv);

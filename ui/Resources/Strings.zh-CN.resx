@@ -196,10 +196,10 @@
     <value>应用补丁并将 CloudRedirect 部署到您的 Steam 安装。</value>
   </data>
   <data name="Setup_Description_ThirdParty" xml:space="preserve">
-    <value>将 cloud_redirect.dll 部署到您的 Steam 文件夹。您的第三方客户端（OST、HubcapTools 等）将自动加载它 - 无需其他补丁。</value>
+    <value>将 HexorCloudRedirect.dll 部署到您的 Steam 文件夹。您的第三方客户端（OST、HubcapTools 等）将自动加载它 - 无需其他补丁。</value>
   </data>
   <data name="Setup_ConfirmDeployThirdParty" xml:space="preserve">
-    <value>这将把 cloud_redirect.dll 部署到您的 Steam 目录。您的第三方客户端将在下次启动时加载它。继续？</value>
+    <value>这将把 HexorCloudRedirect.dll 部署到您的 Steam 目录。您的第三方客户端将在下次启动时加载它。继续？</value>
   </data>
   <data name="Setup_ShowDiagnostics" xml:space="preserve">
     <value>显示诊断</value>
@@ -320,19 +320,19 @@
     <value>未找到</value>
   </data>
   <data name="Setup_DllNotEmbeddedMessage" xml:space="preserve">
-    <value>cloud_redirect.dll 未嵌入此构建。
+    <value>HexorCloudRedirect.dll 未嵌入此构建。
 
 在构建 C++ DLL 后重新构建 UI。</value>
   </data>
   <data name="Setup_ConfirmDeploy" xml:space="preserve">
-    <value>这将把 cloud_redirect.dll 部署到您的 Steam 文件夹。
+    <value>这将把 HexorCloudRedirect.dll 部署到您的 Steam 文件夹。
 
 如果 Steam 正在运行，它将自动关闭。
 
 继续？</value>
   </data>
   <data name="Setup_ConfirmUninstall" xml:space="preserve">
-    <value>这将从您的 Steam 文件夹中删除 cloud_redirect.dll。
+    <value>这将从您的 Steam 文件夹中删除 HexorCloudRedirect.dll。
 
 如果 Steam 正在运行，它将自动关闭。
 
@@ -485,7 +485,7 @@
     <value>DLL 已更新</value>
   </data>
   <data name="Dashboard_DllUpdatedRestartPrompt" xml:space="preserve">
-    <value>cloud_redirect.dll 已更新。
+    <value>HexorCloudRedirect.dll 已更新。
 
 现在重启 Steam？</value>
   </data>
@@ -1692,10 +1692,10 @@
   <!-- EmbeddedDll.cs                                                     -->
   <!-- ═══════════════════════════════════════════════════════════════════ -->
   <data name="EmbeddedDll_NotEmbedded" xml:space="preserve">
-    <value>cloud_redirect.dll 未嵌入此构建</value>
+    <value>HexorCloudRedirect.dll 未嵌入此构建</value>
   </data>
   <data name="EmbeddedDll_InUse" xml:space="preserve">
-    <value>cloud_redirect.dll 正在使用中（请先关闭 Steam）</value>
+    <value>HexorCloudRedirect.dll 正在使用中（请先关闭 Steam）</value>
   </data>
 
   <!-- ═══════════════════════════════════════════════════════════════════ -->

@@ -6,8 +6,8 @@ namespace CloudRedirect.Services;
 
 internal static class EmbeddedCli
 {
-    private const string CliResourceName = "cloud_redirect_cli.exe";
-    private const string DllResourceName = "cloud_redirect.dll";
+    private const string CliResourceName = "HexorCloudRedirect_cli.exe";
+    private const string DllResourceName = "HexorCloudRedirect.dll";
     private static string? _cachedExtractedPath;
 
     public static string? EnsureExtracted()
@@ -26,8 +26,8 @@ internal static class EmbeddedCli
             ComputeResourceHash(cliStream, dllStream));
         Directory.CreateDirectory(baseDir);
 
-        string exePath = Path.Combine(baseDir, "cloud_redirect_cli.exe");
-        string dllPath = Path.Combine(baseDir, "cloud_redirect.dll");
+        string exePath = Path.Combine(baseDir, "HexorCloudRedirect_cli.exe");
+        string dllPath = Path.Combine(baseDir, "HexorCloudRedirect.dll");
         if (!File.Exists(exePath))
         {
             cliStream.Position = 0;

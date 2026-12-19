@@ -123,7 +123,7 @@ public partial class MainWindow : FluentWindow
         var steamPath = Services.SteamDetector.FindSteamPath();
         if (steamPath == null) return true;
 
-        if (!File.Exists(Path.Combine(steamPath, "cloud_redirect.dll")))
+        if (!File.Exists(Path.Combine(steamPath, "HexorCloudRedirect.dll")))
             return true;
 
         var configPath = Services.SteamDetector.GetConfigFilePath();

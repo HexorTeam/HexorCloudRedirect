@@ -181,7 +181,7 @@ public partial class SetupPage : Page
         var dllLastWrite = default(DateTime);
         bool? dllIsCurrent = null;
 
-        var dllPath = Path.Combine(steamPath, "cloud_redirect.dll");
+        var dllPath = Path.Combine(steamPath, "HexorCloudRedirect.dll");
         if (File.Exists(dllPath))
         {
             try
@@ -374,12 +374,12 @@ public partial class SetupPage : Page
 
         await EnsureSteamClosed();
 
-        Log("═══ Deploy cloud_redirect.dll ═══");
+        Log("═══ Deploy HexorCloudRedirect.dll ═══");
 
         bool succeeded = false;
         try
         {
-            var destPath = Path.Combine(_steamPath!, "cloud_redirect.dll");
+            var destPath = Path.Combine(_steamPath!, "HexorCloudRedirect.dll");
             var deployError = await Task.Run(() => EmbeddedDll.DeployTo(destPath));
 
             if (deployError != null)
@@ -555,7 +555,7 @@ public partial class SetupPage : Page
 
         try
         {
-            var destPath = Path.Combine(_steamPath, "cloud_redirect.dll");
+            var destPath = Path.Combine(_steamPath, "HexorCloudRedirect.dll");
             var error = await Task.Run(() => EmbeddedDll.DeployTo(destPath));
 
             if (error != null)
@@ -588,7 +588,7 @@ public partial class SetupPage : Page
     {
         if (_isRunning || _steamPath == null) return;
 
-        var dllPath = Path.Combine(_steamPath, "cloud_redirect.dll");
+        var dllPath = Path.Combine(_steamPath, "HexorCloudRedirect.dll");
         if (!File.Exists(dllPath))
         {
             DeployStatusText.Text = S.Get("Setup_NotInstalled");
@@ -606,7 +606,7 @@ public partial class SetupPage : Page
 
         await EnsureSteamClosed();
 
-        Log("Removing cloud_redirect.dll...");
+        Log("Removing HexorCloudRedirect.dll...");
 
         try
         {

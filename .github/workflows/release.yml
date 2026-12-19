@@ -51,9 +51,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item build/Release/cloud_redirect.dll dist/
-          Copy-Item ui/bin/publish/CloudRedirect.exe dist/
-          foreach ($f in 'cloud_redirect.dll', 'CloudRedirect.exe') {
+          Copy-Item build/Release/HexorCloudRedirect.dll dist/
+          Copy-Item ui/bin/publish/HexorCloudRedirect.exe dist/
+          foreach ($f in 'HexorCloudRedirect.dll', 'HexorCloudRedirect.exe') {
             $hash = (Get-FileHash "dist/$f" -Algorithm SHA256).Hash.ToLower()
             [IO.File]::WriteAllText("dist/$f.sha256", $hash)
           }
@@ -69,5 +69,5 @@ jobs:
             --target "${{ github.sha }}" `
             --title "CloudRedirect ${{ steps.ver.outputs.tag }}" `
             --generate-notes `
-            dist/cloud_redirect.dll dist/cloud_redirect.dll.sha256 `
-            dist/CloudRedirect.exe dist/CloudRedirect.exe.sha256
+            dist/HexorCloudRedirect.dll dist/HexorCloudRedirect.dll.sha256 `
+            dist/HexorCloudRedirect.exe dist/HexorCloudRedirect.exe.sha256
