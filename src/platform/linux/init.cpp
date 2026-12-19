@@ -48,7 +48,7 @@ static char g_crashContext[192] = "none";
 static void DebugLog(const char* msg)
 {
     if (g_debugFd < 0) {
-        std::string path = XdgConfigHome() + "/CloudRedirect/cr_debug.log";
+        std::string path = CrConfigDir() + "/cr_debug.log";
         g_debugFd = open(path.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0600);
     }
     if (g_debugFd >= 0)
@@ -82,7 +82,7 @@ static void EnsureLogInit()
 // parser is available). Returns defaultVal if the key is absent.
 static bool ReadConfigBool(const char* key, bool defaultVal)
 {
-    std::string configPath = XdgConfigHome() + "/CloudRedirect/config.json";
+    std::string configPath = CrConfigDir() + "/config.json";
     FILE* f = fopen(configPath.c_str(), "r");
     if (!f) return defaultVal;
 
@@ -171,9 +171,9 @@ static void DoInit()
 
     // Kill-switch: if disable file exists, bail without hooking
     {
-        std::string disablePath = XdgConfigHome() + "/CloudRedirect/disable";
+        std::string disablePath = CrConfigDir() + "/disable";
         if (access(disablePath.c_str(), F_OK) == 0) {
-            DebugLog("[CR] DoInit: kill-switch active (CloudRedirect/disable exists), aborting\n");
+            DebugLog("[CR] DoInit: kill-switch active (config disable file exists), aborting\n");
             Log::Warn("Kill-switch active, skipping all hooks");
             return;
         }

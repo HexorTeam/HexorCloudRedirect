@@ -903,7 +903,7 @@ Se omitieron {0} archivo(s) (ya existen en la ubicación original).</value>
   <data name="Cleanup_ConfirmCleanAllMessage" xml:space="preserve">
     <value>Esto moverá {0} archivo(s) sospechoso(s) ({1}) en {2} app(s) a la carpeta de copia de seguridad.
 
-Ubicación de la copia: cloud_redirect/cleanup_tab_backup/
+Ubicación de la copia: HexorCloudRedirect/cleanup_tab_backup/
 
 Todo se puede restaurar desde la pestaña Restaurar.
 
@@ -1051,7 +1051,7 @@ Se omitieron {0} archivo(s) (ya existen en la ubicación original).</value>
   <data name="Cleanup_ConfirmCleanupMessage" xml:space="preserve">
     <value>Esto moverá {0} archivo(s) ({1}) a la carpeta de copia de seguridad.
 
-Ubicación de la copia: cloud_redirect/cleanup_tab_backup/{2}/
+Ubicación de la copia: HexorCloudRedirect/cleanup_tab_backup/{2}/
 
 Los archivos se pueden restaurar desde la pestaña Restaurar. ¿Continuar?</value>
   </data>

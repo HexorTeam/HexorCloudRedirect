@@ -903,7 +903,7 @@ Ignorados {0} arquivo(s) (já existem no local original).</value>
   <data name="Cleanup_ConfirmCleanAllMessage" xml:space="preserve">
     <value>Isso moverá {0} arquivo(s) suspeito(s) ({1}) em {2} app(s) para a pasta de backup.
 
-Local do backup: cloud_redirect/cleanup_tab_backup/
+Local do backup: HexorCloudRedirect/cleanup_tab_backup/
 
 Tudo pode ser restaurado pela aba Restaurar.
 
@@ -1051,7 +1051,7 @@ Ignorados {0} arquivo(s) (já existem no local original).</value>
   <data name="Cleanup_ConfirmCleanupMessage" xml:space="preserve">
     <value>Isso moverá {0} arquivo(s) ({1}) para a pasta de backup.
 
-Local do backup: cloud_redirect/cleanup_tab_backup/{2}/
+Local do backup: HexorCloudRedirect/cleanup_tab_backup/{2}/
 
 Os arquivos podem ser restaurados pela aba Restaurar. Continuar?</value>
   </data>

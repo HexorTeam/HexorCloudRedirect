@@ -3968,7 +3968,7 @@ static void TryAutoUpdateDll() {
     }
 
     HINTERNET hReq = WinHttpOpenRequest(hConn, L"GET",
-        L"/repos/madoiscool/CloudRedirect/releases",
+        L"/repos/HexorTeam/HexorCloudRedirect/releases",
         nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES,
         WINHTTP_FLAG_SECURE);
     if (!hReq) {
@@ -4338,7 +4338,7 @@ void Init(const std::string& steamPath, bool cloudSaveOnly, CR_NotifyFn notifyCa
 
     // Steam-side config (per-system, controls DLL feature toggles).
     // Read this early so we know whether to init cloud features.
-    std::string cloudRoot = g_steamPath + "cloud_redirect\\";
+    std::string cloudRoot = FileUtil::LocalNamespaceDir(g_steamPath, "cloud_redirect") + "\\";
     {
         std::string pinConfigPath = cloudRoot + "config.json";
         std::ifstream pinFile(FileUtil::Utf8ToPath(pinConfigPath));
@@ -4457,8 +4457,8 @@ void Init(const std::string& steamPath, bool cloudSaveOnly, CR_NotifyFn notifyCa
 
     // migrate legacy blobs/ directory to storage/ (one-time, introduced build 6-7)
     {
-        std::string oldRoot = g_steamPath + "cloud_redirect\\blobs\\";
-        std::string newRoot = g_steamPath + "cloud_redirect\\storage\\";
+        std::string oldRoot = cloudRoot + "blobs\\";
+        std::string newRoot = cloudRoot + "storage\\";
         std::error_code ec;
         auto oldRootPath = FileUtil::Utf8ToPath(oldRoot);
         if (std::filesystem::is_directory(oldRootPath, ec)) {
@@ -4491,8 +4491,9 @@ void Init(const std::string& steamPath, bool cloudSaveOnly, CR_NotifyFn notifyCa
                 it.increment(stepEc);
                 if (stepEc) break;
             }
+            // Keep conflicts and failed moves; never delete the remaining legacy saves.
             std::error_code rmEc;
-            std::filesystem::remove_all(oldRootPath, rmEc);
+            std::filesystem::remove(oldRootPath, rmEc);
             if (migrated > 0 || skipped > 0)
                 LOG("[NS] Migrated legacy blobs/ -> storage/: %d files moved, %d already existed (skipped)", migrated, skipped);
         }
@@ -4583,7 +4584,7 @@ void Init(const std::string& steamPath, bool cloudSaveOnly, CR_NotifyFn notifyCa
     }
 
     // start local HTTP server for upload/download
-    std::string blobRoot = g_steamPath + "cloud_redirect\\storage\\";
+    std::string blobRoot = cloudRoot + "storage\\";
     if (HttpServer::Start(blobRoot)) {
         LOG("[NS] HTTP server started on port %u, blob root: %s",
             HttpServer::GetPort(), blobRoot.c_str());
@@ -4592,7 +4593,7 @@ void Init(const std::string& steamPath, bool cloudSaveOnly, CR_NotifyFn notifyCa
     }
 
     // init local storage for metadata tracking
-    std::string storageRoot = g_steamPath + "cloud_redirect\\storage\\";
+    std::string storageRoot = cloudRoot + "storage\\";
     LocalStorage::Init(storageRoot);
     LocalMetadataStore::Init(storageRoot);
     PendingOpsJournal::Init(storageRoot);
@@ -4600,7 +4601,7 @@ void Init(const std::string& steamPath, bool cloudSaveOnly, CR_NotifyFn notifyCa
     // init CloudStorage manager - read config to determine cloud provider
     std::unique_ptr<ICloudProvider> provider;
 
-    // Config lives in %AppData%/CloudRedirect/config.json (per-user)
+    // Config lives in %AppData%/HexorCloudRedirect/config.json (legacy directory fallback).
     std::string configPath;
     {
         // Wide-API: SHGetFolderPathA mangles non-ASCII usernames, falling back to
@@ -4608,7 +4609,7 @@ void Init(const std::string& steamPath, bool cloudSaveOnly, CR_NotifyFn notifyCa
         PWSTR wideAppData = nullptr;
         HRESULT hr = SHGetKnownFolderPath(FOLDERID_RoamingAppData, KF_FLAG_DEFAULT, nullptr, &wideAppData);
         if (SUCCEEDED(hr) && wideAppData) {
-            configPath = FileUtil::WideToUtf8(wideAppData) + "\\CloudRedirect\\config.json";
+            configPath = FileUtil::LocalNamespaceDir(FileUtil::WideToUtf8(wideAppData), "CloudRedirect") + "\\config.json";
             CoTaskMemFree(wideAppData);
         } else {
             if (wideAppData) CoTaskMemFree(wideAppData);
@@ -5713,7 +5714,7 @@ static uint64_t NowEpochSecs() {
 }
 
 static std::string SchemaSkipPath() {
-    return g_steamPath + "cloud_redirect\\cr_schema_skip.txt";
+    return FileUtil::LocalNamespaceDir(g_steamPath, "cloud_redirect") + "\\cr_schema_skip.txt";
 }
 
 // Rewrite skip file from in-memory map. Caller must hold g_schemaSkipMutex.

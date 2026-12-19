@@ -141,19 +141,15 @@ void Deployer::checkPrerequisites()
         m_soSourcePath = bundledSo;
     else if (QFile::exists(appDir + "/HexorCloudRedirect.so"))
         m_soSourcePath = appDir + "/HexorCloudRedirect.so";
-    else if (QFile::exists("/app/share/cloud_redirect/HexorCloudRedirect.so"))
-        m_soSourcePath = "/app/share/cloud_redirect/HexorCloudRedirect.so";
-    else if (QFile::exists(xdgDataHome() + "/cloud_redirect/HexorCloudRedirect.so"))
-        m_soSourcePath = xdgDataHome() + "/cloud_redirect/HexorCloudRedirect.so";
+    else if (QFile::exists("/app/share/HexorCloudRedirect/HexorCloudRedirect.so"))
+        m_soSourcePath = "/app/share/HexorCloudRedirect/HexorCloudRedirect.so";
 
     if (!bundledCli.isEmpty() && QFile::exists(bundledCli))
         m_cliSourcePath = bundledCli;
     else if (QFile::exists(appDir + "/HexorCloudRedirect_cli"))
         m_cliSourcePath = appDir + "/HexorCloudRedirect_cli";
-    else if (QFile::exists("/app/share/cloud_redirect/HexorCloudRedirect_cli"))
-        m_cliSourcePath = "/app/share/cloud_redirect/HexorCloudRedirect_cli";
-    else if (QFile::exists(xdgDataHome() + "/cloud_redirect/HexorCloudRedirect_cli"))
-        m_cliSourcePath = xdgDataHome() + "/cloud_redirect/HexorCloudRedirect_cli";
+    else if (QFile::exists("/app/share/HexorCloudRedirect/HexorCloudRedirect_cli"))
+        m_cliSourcePath = "/app/share/HexorCloudRedirect/HexorCloudRedirect_cli";
 
     m_alreadyDeployed = QFile::exists(m_soDeployPath);
 

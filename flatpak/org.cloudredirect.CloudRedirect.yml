@@ -32,17 +32,15 @@ modules:
   - name: cloud-redirect-native
     buildsystem: simple
     build-commands:
-      - install -Dm755 HexorCloudRedirect.so /app/share/cloud_redirect/HexorCloudRedirect.so
-      - install -Dm755 HexorCloudRedirect_cli /app/share/cloud_redirect/HexorCloudRedirect_cli
-      - install -Dm644 cloudredirect.flatpakrepo /app/share/cloud_redirect/cloudredirect.flatpakrepo
+      - install -Dm755 HexorCloudRedirect.so /app/share/HexorCloudRedirect/HexorCloudRedirect.so
+      - install -Dm755 HexorCloudRedirect_cli /app/share/HexorCloudRedirect/HexorCloudRedirect_cli
     sources:
       - type: file
         path: HexorCloudRedirect.so
       # 32-bit CLI for the Migration page
       - type: file
         path: HexorCloudRedirect_cli
-      - type: file
-        path: cloudredirect.flatpakrepo
+
 
   - name: HexorCloudRedirect
     buildsystem: cmake-ninja
@@ -63,9 +61,9 @@ modules:
         #!/bin/bash
         # Path to bundled native binary for the deployer
         # 32-bit .so for Steam hooking (deployed to ~/.local/share/SLSsteam/)
-        export CR_BUNDLED_SO="/app/share/cloud_redirect/HexorCloudRedirect.so"
+        export CR_BUNDLED_SO="/app/share/HexorCloudRedirect/HexorCloudRedirect.so"
         # 32-bit CLI for cloud-provider migration (deployed alongside the .so).
-        export CR_BUNDLED_CLI="/app/share/cloud_redirect/HexorCloudRedirect_cli"
+        export CR_BUNDLED_CLI="/app/share/HexorCloudRedirect/HexorCloudRedirect_cli"
         exec /app/bin/HexorCloudRedirect "$@"
         EOF
         chmod +x /app/bin/HexorCloudRedirect-wrapper

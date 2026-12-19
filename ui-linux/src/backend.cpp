@@ -71,20 +71,6 @@ static bool isPathWithin(const QString &root, const QString &path)
 // Internal Steam app IDs that should not be shown in the UI
 static const QSet<uint> kHiddenAppIds = { 7, 760, 2371090 };
 
-static QString flatpakRepoDescriptorPath()
-{
-    return "/app/share/cloud_redirect/cloudredirect.flatpakrepo";
-}
-
-static bool flatpakRepoDescriptorHasGpgKey()
-{
-    QFile f(flatpakRepoDescriptorPath());
-    if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
-        return false;
-    QString repo = f.readAll();
-    return repo.contains(QRegularExpression("^GPGKey=\\S", QRegularExpression::MultilineOption));
-}
-
 Backend::Backend(QObject *parent)
     : QObject(parent), m_nam(new QNetworkAccessManager(this))
 {
@@ -1936,157 +1922,28 @@ bool Backend::saveS3Credentials(const QString &accessKeyId,
     return true;
 }
 
+// ponytail: no verified fork Flatpak feed; re-enable only with fork URL and signing key.
 bool Backend::shouldOfferAutoUpdates() const
 {
-    // Only relevant inside a Flatpak
-    if (!QFile::exists("/.flatpak-info"))
-        return false;
-
-    if (!flatpakRepoDescriptorHasGpgKey())
-        return false;
-
-    // Check if user already dismissed
-    QString configPath = crConfigDir() + "/config.json";
-    QFile f(configPath);
-    if (f.open(QIODevice::ReadOnly)) {
-        QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
-        f.close();
-        if (doc.isObject() && doc.object().value("auto_update_prompted").toBool())
-            return false;
-    }
-
-    // Check if a repo is already configured for this app
-    QProcess proc;
-    proc.start("flatpak-spawn", {"--host", "flatpak", "remote-list", "--user", "--columns=name,url"});
-    proc.waitForFinished(5000);
-    QString output = proc.readAllStandardOutput();
-    if (output.contains("cloudredirect") || output.contains("CloudRedirect-Unified"))
-        return false;
-
-    return true;
+    return false;
 }
 
 void Backend::enableAutoUpdates()
 {
-    QString repoFile = flatpakRepoDescriptorPath();
-    if (!QFile::exists(repoFile)) {
-        fprintf(stderr, "[Backend] Flatpak repo descriptor missing; not adding update remote\n");
-        dismissAutoUpdatePrompt();
-        return;
-    }
-    if (!flatpakRepoDescriptorHasGpgKey()) {
-        fprintf(stderr, "[Backend] Flatpak repo descriptor has no GPG key; not adding update remote\n");
-        dismissAutoUpdatePrompt();
-        return;
-    }
-
-    // Use the hosted .flatpakrepo URL; the local file is inside the sandbox
-    // and inaccessible to the host flatpak process via flatpak-spawn.
-    QString repoUrl = "https://crghofficial.github.io/cloudredirect/cloudredirect.flatpakrepo";
-
-    QProcess proc;
-    proc.start("flatpak-spawn", {"--host", "flatpak", "remote-add", "--user", "--if-not-exists", "cloudredirect", repoUrl});
-    proc.waitForFinished(15000);
-
-    if (proc.exitCode() == 0) {
-        fprintf(stderr, "[Backend] Added cloudredirect Flatpak remote\n");
-    } else {
-        fprintf(stderr, "[Backend] Failed to add remote: %s\n",
-                proc.readAllStandardError().constData());
-    }
-
-    dismissAutoUpdatePrompt();
+    fprintf(stderr, "[Backend] Fork Flatpak updates unavailable; install fork releases manually\n");
 }
 
 void Backend::dismissAutoUpdatePrompt()
 {
-    // Set flag in config
-    QString configPath = crConfigDir() + "/config.json";
-    QJsonObject obj;
-
-    QFile f(configPath);
-    if (f.open(QIODevice::ReadOnly)) {
-        QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
-        f.close();
-        if (doc.isObject()) obj = doc.object();
-    }
-
-    obj["auto_update_prompted"] = true;
-
-    QDir().mkpath(crConfigDir());
-    QString tempPath = configPath + ".tmp";
-    QFile tmp(tempPath);
-    if (tmp.open(QIODevice::WriteOnly)) {
-        tmp.write(QJsonDocument(obj).toJson());
-        tmp.close();
-        if (!QFile::rename(tempPath, configPath)) {
-            QFile::remove(configPath);
-            QFile::rename(tempPath, configPath);
-        }
-    }
-}
-
-static QString runFlatpakHostCommand(const QStringList &args, int timeoutMs = 15000)
-{
-    QProcess proc;
-    if (QFile::exists("/.flatpak-info")) {
-        proc.start("flatpak-spawn", QStringList{"--host", "flatpak"} + args);
-    } else {
-        proc.start("flatpak", args);
-    }
-    proc.waitForFinished(timeoutMs);
-    return proc.readAllStandardOutput();
 }
 
 void Backend::checkForFlatpakUpdate()
 {
-    // Only relevant inside or alongside a Flatpak install
-    QString remotes = runFlatpakHostCommand({"remote-list", "--user", "--columns=name"});
-    if (!remotes.contains("cloudredirect"))
-        return;
-
-    // Get remote version and compare against running version
-    QString info = runFlatpakHostCommand({"remote-info", "--user", "cloudredirect", "org.cloudredirect.CloudRedirect"});
-    QString remoteVersion;
-    for (const QString &line : info.split('\n')) {
-        if (line.trimmed().startsWith("Version:")) {
-            remoteVersion = line.mid(line.indexOf(':') + 1).trimmed();
-            break;
-        }
-    }
-
-    if (remoteVersion.isEmpty())
-        return;
-
-    // Compare versions: only notify if remote is strictly newer
-    QString current = QCoreApplication::applicationVersion();
-    auto parseVer = [](const QString &v) -> QList<int> {
-        // Strip prerelease suffix (e.g. "-TEST4") for comparison
-        QString base = v.section('-', 0, 0);
-        QList<int> parts;
-        for (const QString &p : base.split('.'))
-            parts.append(p.toInt());
-        while (parts.size() < 3) parts.append(0);
-        return parts;
-    };
-
-    QList<int> rv = parseVer(remoteVersion);
-    QList<int> cv = parseVer(current);
-    bool remoteNewer = false;
-    for (int i = 0; i < 3; ++i) {
-        if (rv[i] > cv[i]) { remoteNewer = true; break; }
-        if (rv[i] < cv[i]) break;
-    }
-
-    if (remoteNewer)
-        emit flatpakUpdateAvailable();
 }
 
 void Backend::applyFlatpakUpdate()
 {
-    QString output = runFlatpakHostCommand({"update", "--user", "-y", "org.cloudredirect.CloudRedirect"}, 120000);
-    bool ok = (output.contains("org.cloudredirect.CloudRedirect") && !output.contains("error:"));
-    emit flatpakUpdateCompleted(ok);
+    emit flatpakUpdateCompleted(false);
 }
 
 // ── Cloud provider migration ────────────────────────────────────────────
@@ -2182,7 +2039,7 @@ QString Backend::cliExecutablePath() const
             return bundledEnv;
         const QStringList candidates = {
             QCoreApplication::applicationDirPath() + "/HexorCloudRedirect_cli",
-            xdgDataHome() + "/cloud_redirect/HexorCloudRedirect_cli",
+            crDataDir() + "/HexorCloudRedirect_cli",
         };
         for (const QString &c : candidates) {
             if (QFile::exists(c))
@@ -2197,8 +2054,8 @@ QString Backend::cliExecutablePath() const
         source = bundledEnv;
     else if (QFile::exists(QCoreApplication::applicationDirPath() + "/HexorCloudRedirect_cli"))
         source = QCoreApplication::applicationDirPath() + "/HexorCloudRedirect_cli";
-    else if (QFile::exists("/app/share/cloud_redirect/HexorCloudRedirect_cli"))
-        source = "/app/share/cloud_redirect/HexorCloudRedirect_cli";
+    else if (QFile::exists("/app/share/HexorCloudRedirect/HexorCloudRedirect_cli"))
+        source = "/app/share/HexorCloudRedirect/HexorCloudRedirect_cli";
 
     if (!source.isEmpty()) {
         QDir().mkpath(crDataDir());

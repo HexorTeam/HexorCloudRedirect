@@ -62,12 +62,20 @@ inline QString xdgDataHome()
     return realHomePath() + "/.local/share";
 }
 
+// ponytail: whole-directory fallback until the client migrates; never move user data here.
+inline QString localNamespaceDir(const QString &parent, const QString &legacyName)
+{
+    const QString preferred = parent + "/HexorCloudRedirect";
+    const QString legacy = parent + "/" + legacyName;
+    return !QFile::exists(preferred) && QDir(legacy).exists() ? legacy : preferred;
+}
+
 inline QString crConfigDir()
 {
-    return xdgConfigHome() + "/CloudRedirect";
+    return localNamespaceDir(xdgConfigHome(), "CloudRedirect");
 }
 
 inline QString crDataDir()
 {
-    return xdgDataHome() + "/CloudRedirect";
+    return localNamespaceDir(xdgDataHome(), "CloudRedirect");
 }

@@ -24,9 +24,7 @@ public partial class App : System.Windows.Application
     {
         try
         {
-            var configDir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "CloudRedirect");
+            var configDir = Services.SteamDetector.GetConfigDir();
             var settingsPath = Path.Combine(configDir, "settings.json");
 
             if (!File.Exists(settingsPath)) return;

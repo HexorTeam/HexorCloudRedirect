@@ -51,14 +51,10 @@ internal sealed class SteamStoreClient : IDisposable
     private static readonly TimeSpan DiskCacheTtl = TimeSpan.FromDays(7);
     private static readonly TimeSpan ImageCacheTtl = TimeSpan.FromDays(60);
     private const long MaxCachedImageBytes = 5 * 1024 * 1024; // 5 MB sanity cap
-    private static readonly string CachePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "CloudRedirect", "store_cache.json");
+    private static readonly string CachePath = Path.Combine(SteamDetector.GetConfigDir(), "store_cache.json");
 
     /// <summary>Cache dir for JPEG headers; filenames are SHA-256 prefixes of the CDN URL.</summary>
-    private static readonly string ImageCacheDir = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "CloudRedirect", "store_images");
+    private static readonly string ImageCacheDir = Path.Combine(SteamDetector.GetConfigDir(), "store_images");
 
     /// <summary>Allow-list of Steam CDN hosts; URLs from disk cache are validated against these.</summary>
     private static readonly string[] AllowedCdnHosts = new[]

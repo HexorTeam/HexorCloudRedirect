@@ -25,6 +25,15 @@ inline std::string WideToUtf8(const wchar_t* w, size_t len) {
     return Platform().WideToUtf8(w, len);
 }
 
+// ponytail: whole-directory fallback until the client migrates; never move user data here.
+inline std::string LocalNamespaceDir(const std::string& parent, const std::string& legacyName) {
+    const auto preferred = parent + Platform().PathSeparatorStr() + "HexorCloudRedirect";
+    const auto legacy = parent + Platform().PathSeparatorStr() + legacyName;
+    std::error_code ec;
+    if (std::filesystem::exists(Utf8ToPath(preferred), ec) || ec) return preferred;
+    return std::filesystem::is_directory(Utf8ToPath(legacy), ec) ? legacy : preferred;
+}
+
 // File I/O
 inline bool AtomicWriteBinary(const std::string& path, const void* data, size_t len) {
     return Platform().AtomicWriteBinary(path, data, len);

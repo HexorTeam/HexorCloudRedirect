@@ -1,6 +1,7 @@
 #include "log.h"
 #include "xdg.h"
 #include <cstdio>
+#include <cerrno>
 #include <cstdarg>
 #include <cstdlib>
 #include <ctime>
@@ -21,13 +22,25 @@ void Log::Init()
     // is safe inside an LD_PRELOAD constructor before the C++ runtime is up.
     const char* home = getenv("HOME");
     if (!home || !home[0]) home = "/tmp";
-    const char* xdg = getenv("XDG_CONFIG_HOME");
+    const char* xdg = InFlatpak() ? nullptr : getenv("XDG_CONFIG_HOME");
 
     char base[256];
     if (xdg && xdg[0] == '/')
-        snprintf(base, sizeof(base), "%s/CloudRedirect", xdg);
+        snprintf(base, sizeof(base), "%s/HexorCloudRedirect", xdg);
     else
-        snprintf(base, sizeof(base), "%s/.config/CloudRedirect", home);
+        snprintf(base, sizeof(base), "%s/.config/HexorCloudRedirect", home);
+
+    // Match CrConfigDir() without heap allocation during early constructor init.
+    struct stat st;
+    if (stat(base, &st) != 0 && errno == ENOENT) {
+        char legacy[256];
+        if (xdg && xdg[0] == '/')
+            snprintf(legacy, sizeof(legacy), "%s/CloudRedirect", xdg);
+        else
+            snprintf(legacy, sizeof(legacy), "%s/.config/CloudRedirect", home);
+        if (stat(legacy, &st) == 0 && S_ISDIR(st.st_mode))
+            snprintf(base, sizeof(base), "%s", legacy);
+    }
 
     // Ensure parent dirs exist
     char dir[256];

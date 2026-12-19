@@ -53,7 +53,7 @@ public partial class DashboardPage : Page
                     dllCurrent = Services.EmbeddedDll.IsDeployedCurrent(dllPath);
                 config = Services.SteamDetector.ReadConfig();
 
-                var storagePath = Path.Combine(steamPath, "cloud_redirect", "storage");
+                var storagePath = Path.Combine(Services.SteamDetector.GetDataDir(steamPath), "storage");
                 if (Directory.Exists(storagePath))
                 {
                     foreach (var accountDir in Directory.GetDirectories(storagePath))

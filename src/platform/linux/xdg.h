@@ -1,4 +1,6 @@
 #pragma once
+#include <sys/stat.h>
+#include <cerrno>
 #include <cstdlib>
 #include <string>
 #include <pwd.h>
@@ -32,4 +34,12 @@ inline std::string XdgDataHome() {
         if (xdg && xdg[0] && xdg[0] == '/') return xdg;
     }
     return XdgHome() + "/.local/share";
+}
+
+inline std::string CrConfigDir() {
+    const auto preferred = XdgConfigHome() + "/HexorCloudRedirect";
+    const auto legacy = XdgConfigHome() + "/CloudRedirect";
+    struct stat st;
+    if (stat(preferred.c_str(), &st) == 0 || errno != ENOENT) return preferred;
+    return stat(legacy.c_str(), &st) == 0 && S_ISDIR(st.st_mode) ? legacy : preferred;
 }

@@ -1180,7 +1180,7 @@
   <data name="Cleanup_ConfirmCleanAllMessage" xml:space="preserve">
     <value>这将把 {2} 个应用中的 {0} 个可疑文件（{1}）移动到备份文件夹。
 
-备份位置：cloud_redirect/cleanup_tab_backup/
+备份位置：HexorCloudRedirect/cleanup_tab_backup/
 
 所有内容都可以从"恢复"选项卡恢复。
 
@@ -1326,7 +1326,7 @@
   <data name="Cleanup_ConfirmCleanupMessage" xml:space="preserve">
     <value>这将把 {0} 个文件（{1}）移动到备份文件夹。
 
-备份位置：cloud_redirect/cleanup_tab_backup/{2}/
+备份位置：HexorCloudRedirect/cleanup_tab_backup/{2}/
 
 可以从"恢复"选项卡恢复文件。继续？</value>
   </data>

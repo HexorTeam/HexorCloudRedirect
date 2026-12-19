@@ -156,27 +156,19 @@ public partial class CloudProviderPage : Page
             var tag = item.Tag as string;
             if (tag == "gdrive")
             {
-                TokenPathBox.Text = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "CloudRedirect", "google_tokens.json");
+                TokenPathBox.Text = Path.Combine(Services.SteamDetector.GetConfigDir(), "google_tokens.json");
             }
             else if (tag == "onedrive")
             {
-                TokenPathBox.Text = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "CloudRedirect", "onedrive_tokens.json");
+                TokenPathBox.Text = Path.Combine(Services.SteamDetector.GetConfigDir(), "onedrive_tokens.json");
             }
             else if (tag == "r2")
             {
-                TokenPathBox.Text = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "CloudRedirect", "r2_credentials.json");
+                TokenPathBox.Text = Path.Combine(Services.SteamDetector.GetConfigDir(), "r2_credentials.json");
             }
             else if (tag is "s3" or "luacloud")
             {
-                TokenPathBox.Text = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "CloudRedirect", "s3_credentials.json");
+                TokenPathBox.Text = Path.Combine(Services.SteamDetector.GetConfigDir(), "s3_credentials.json");
             }
             else if (tag == "folder")
             {
@@ -605,9 +597,7 @@ public partial class CloudProviderPage : Page
     /// </summary>
     private static string GetR2CredentialPath()
     {
-        return Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "CloudRedirect", "r2_credentials.json");
+        return Path.Combine(Services.SteamDetector.GetConfigDir(), "r2_credentials.json");
     }
 
     /// <summary>
@@ -774,9 +764,7 @@ public partial class CloudProviderPage : Page
     /// </summary>
     private static string GetS3CredentialPath()
     {
-        return Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "CloudRedirect", "s3_credentials.json");
+        return Path.Combine(Services.SteamDetector.GetConfigDir(), "s3_credentials.json");
     }
 
     /// <summary>

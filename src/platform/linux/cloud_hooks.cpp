@@ -295,7 +295,7 @@ static void EnsureInitialized(bool loadLegacySlssteam = true) {
     std::call_once(s_initFlag, [loadLegacySlssteam]() {
         CloudIntercept::InitLinux(loadLegacySlssteam);
 
-        std::string cloudRedirectRoot = XdgConfigHome() + "/CloudRedirect/";
+        std::string cloudRedirectRoot = CrConfigDir() + "/";
         std::string storageRoot = cloudRedirectRoot + "storage";
 
         // Initialize CloudStorage with cloud provider from config.json

@@ -189,18 +189,28 @@ public static class SteamDetector
     }
 
     /// <summary>
-    /// Returns the path to the CloudRedirect config directory (%AppData%/CloudRedirect).
+    /// Returns the path to the CloudRedirect config directory (%AppData%/HexorCloudRedirect).
     /// Per-user so each Windows account has its own provider settings.
     /// </summary>
     public static string GetConfigDir()
     {
-        return Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "CloudRedirect");
+        return LocalNamespaceDir(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CloudRedirect");
     }
 
+    // ponytail: whole-directory fallback until the client migrates; never move user data here.
+    private static string LocalNamespaceDir(string parent, string legacyName)
+    {
+        var preferred = Path.Combine(parent, "HexorCloudRedirect");
+        var legacy = Path.Combine(parent, legacyName);
+        return !Directory.Exists(preferred) && !File.Exists(preferred) && Directory.Exists(legacy)
+            ? legacy : preferred;
+    }
+
+    public static string GetDataDir(string steamPath) => LocalNamespaceDir(steamPath, "cloud_redirect");
+
     /// <summary>
-    /// Returns the path to config.json (%AppData%/CloudRedirect/config.json).
+    /// Returns the path to config.json (%AppData%/HexorCloudRedirect/config.json).
     /// </summary>
     public static string GetConfigFilePath()
     {
@@ -215,7 +225,7 @@ public static class SteamDetector
     {
         var steamPath = FindSteamPath();
         if (steamPath == null) return null;
-        return Path.Combine(steamPath, "cloud_redirect", "config.json");
+        return Path.Combine(GetDataDir(steamPath), "config.json");
     }
 
     /// <summary>
@@ -317,7 +327,7 @@ public static class SteamDetector
 }
 
 /// <summary>
-/// Parsed contents of cloud_redirect/config.json.
+/// Parsed contents of HexorCloudRedirect/config.json.
 /// </summary>
 public record CloudConfig(string Provider, string? TokenPath, string? SyncPath)
 {

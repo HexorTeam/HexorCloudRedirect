@@ -41,13 +41,13 @@ namespace CloudRedirect.Services
         public const string LegacyDir = "cleanup_backup";
 
         public static string GetCleanupRoot(string steamPath)
-            => Path.Combine(steamPath, "cloud_redirect", CleanupDir);
+            => Path.Combine(SteamDetector.GetDataDir(steamPath), CleanupDir);
 
         public static string GetAppDeleteRoot(string steamPath)
-            => Path.Combine(steamPath, "cloud_redirect", AppDeleteDir);
+            => Path.Combine(SteamDetector.GetDataDir(steamPath), AppDeleteDir);
 
         public static string GetLegacyRoot(string steamPath)
-            => Path.Combine(steamPath, "cloud_redirect", LegacyDir);
+            => Path.Combine(SteamDetector.GetDataDir(steamPath), LegacyDir);
     }
 
     /// <summary>

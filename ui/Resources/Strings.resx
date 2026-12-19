@@ -1146,7 +1146,7 @@ Skipped {0} file(s) (already exist at original location).</value>
   <data name="Cleanup_ConfirmCleanAllMessage" xml:space="preserve">
     <value>This will move {0} suspect file(s) ({1}) across {2} app(s) to the backup folder.
 
-Backup location: cloud_redirect/cleanup_tab_backup/
+Backup location: HexorCloudRedirect/cleanup_tab_backup/
 
 Everything can be restored from the Restore tab.
 
@@ -1296,7 +1296,7 @@ Skipped {0} file(s) (already exist at original location).</value>
   <data name="Cleanup_ConfirmCleanupMessage" xml:space="preserve">
     <value>This will move {0} file(s) ({1}) to the backup folder.
 
-Backup location: cloud_redirect/cleanup_tab_backup/{2}/
+Backup location: HexorCloudRedirect/cleanup_tab_backup/{2}/
 
 Files can be restored from the Restore tab. Continue?</value>
   </data>

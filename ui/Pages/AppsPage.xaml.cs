@@ -61,8 +61,8 @@ public partial class AppsPage : Page
 
             _steamPath = steamPath;
 
-            var storagePath = Path.Combine(steamPath, "cloud_redirect", "storage");
-            var blobsPath = Path.Combine(steamPath, "cloud_redirect", "blobs");
+            var storagePath = Path.Combine(SteamDetector.GetDataDir(steamPath), "storage");
+            var blobsPath = Path.Combine(SteamDetector.GetDataDir(steamPath), "blobs");
 
             var result = new List<AppInfo>();
 
@@ -341,11 +341,11 @@ public partial class AppsPage : Page
                 Directory.CreateDirectory(backupDir);
 
                 // Back up CloudRedirect local storage
-                var storageDir = Path.Combine(steamPath, "cloud_redirect", "storage", app.AccountId, app.AppId);
+                var storageDir = Path.Combine(SteamDetector.GetDataDir(steamPath), "storage", app.AccountId, app.AppId);
                 if (Directory.Exists(storageDir))
                     BackupDirectory(storageDir, Path.Combine(backupDir, "storage"), undoOps, uint.Parse(app.AppId));
 
-                var blobsDir = Path.Combine(steamPath, "cloud_redirect", "blobs", app.AccountId, app.AppId);
+                var blobsDir = Path.Combine(SteamDetector.GetDataDir(steamPath), "blobs", app.AccountId, app.AppId);
                 if (Directory.Exists(blobsDir))
                     BackupDirectory(blobsDir, Path.Combine(backupDir, "blobs"), undoOps, uint.Parse(app.AppId));
 
@@ -376,8 +376,8 @@ public partial class AppsPage : Page
             // 1. Delete CloudRedirect local storage (unified + legacy)
             await Task.Run(() =>
             {
-                var storageDir = Path.Combine(steamPath, "cloud_redirect", "storage", app.AccountId, app.AppId);
-                var blobsDir = Path.Combine(steamPath, "cloud_redirect", "blobs", app.AccountId, app.AppId);
+                var storageDir = Path.Combine(SteamDetector.GetDataDir(steamPath), "storage", app.AccountId, app.AppId);
+                var blobsDir = Path.Combine(SteamDetector.GetDataDir(steamPath), "blobs", app.AccountId, app.AppId);
 
                 if (Directory.Exists(storageDir))
                     Directory.Delete(storageDir, true);

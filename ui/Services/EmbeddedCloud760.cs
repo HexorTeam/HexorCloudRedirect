@@ -24,7 +24,7 @@ internal static class EmbeddedCloud760
         if (toolStream == null || dllStream == null)
             return null;
 
-        string baseDir = Path.Combine(Path.GetTempPath(), "CloudRedirect", "cloud760_" + ComputeResourceHash(toolStream));
+        string baseDir = Path.Combine(Path.GetTempPath(), "HexorCloudRedirect", "cloud760_" + ComputeResourceHash(toolStream));
         Directory.CreateDirectory(baseDir);
 
         string exePath = Path.Combine(baseDir, "cloud760_tool.exe");

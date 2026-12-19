@@ -570,7 +570,7 @@ public partial class CleanupPage : Page
     }
 
     private static string GetCleanupStatePath(string steamPath) =>
-        Path.Combine(steamPath, "cloud_redirect", "last_cleanup.json");
+        Path.Combine(SteamDetector.GetDataDir(steamPath), "last_cleanup.json");
 
     private void SaveCleanupState(string steamPath, DateTime utc, int fileCount)
     {

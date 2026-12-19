@@ -334,13 +334,11 @@ public partial class MigrationPage : Page
         }
 
         // 3) Convention-based fallback. Must match the exact default filenames
-        //    written by CloudProviderPage (%AppData%\CloudRedirect\...), NOT a
+        //    written by CloudProviderPage (%AppData%\HexorCloudRedirect\...), NOT a
         //    made-up "tokens_{provider}.json" scheme — otherwise migration
         //    can't find credentials until Settings persists an explicit
         //    token_paths entry for the provider.
-        var appData = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "CloudRedirect");
+        var appData = SteamDetector.GetConfigDir();
         var fileName = provider switch
         {
             "gdrive"   => "google_tokens.json",

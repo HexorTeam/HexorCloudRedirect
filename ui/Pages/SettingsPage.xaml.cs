@@ -13,7 +13,7 @@ namespace CloudRedirect.Pages;
 
 public partial class SettingsPage : Page
 {
-    private const string ReleasesUrl = "https://github.com/madoiscool/CloudRedirect/releases";
+    private const string ReleasesUrl = "https://github.com/HexorTeam/HexorCloudRedirect/releases";
 
     private bool _languageLoading;
     private bool _syncLoading;
@@ -358,7 +358,7 @@ public partial class SettingsPage : Page
 
         try
         {
-            var dataRoot = Path.Combine(steamPath, "cloud_redirect");
+            var dataRoot = Services.SteamDetector.GetDataDir(steamPath);
             var storagePath = Path.Combine(dataRoot, "storage");
 
             // Legacy/unused folders from older versions

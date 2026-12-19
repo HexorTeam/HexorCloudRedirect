@@ -22,7 +22,7 @@ internal static class EmbeddedCli
             return null;
 
         // Hash both stub + DLL so a changed DLL invalidates the cache dir.
-        string baseDir = Path.Combine(Path.GetTempPath(), "CloudRedirect",
+        string baseDir = Path.Combine(Path.GetTempPath(), "HexorCloudRedirect",
             ComputeResourceHash(cliStream, dllStream));
         Directory.CreateDirectory(baseDir);
 

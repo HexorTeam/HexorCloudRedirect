@@ -46,11 +46,11 @@ static std::string GetConfigDir() {
         std::string result(len - 1, '\0');
         WideCharToMultiByte(CP_UTF8, 0, appDataPath, -1, result.data(), len, nullptr, nullptr);
         CoTaskMemFree(appDataPath);
-        return result + "\\CloudRedirect\\";
+        return FileUtil::LocalNamespaceDir(result, "CloudRedirect") + "\\";
     }
     return "";
 #else
-    return XdgConfigHome() + "/CloudRedirect/";
+    return CrConfigDir() + "/";
 #endif
 }
 
@@ -887,7 +887,7 @@ static std::string FindInterceptStorageRoot() {
             std::string steamPath(buf);
             for (char& c : steamPath) { if (c == '/') c = '\\'; }
             if (!steamPath.empty() && steamPath.back() != '\\') steamPath += '\\';
-            return steamPath + "cloud_redirect\\storage";
+            return FileUtil::LocalNamespaceDir(steamPath, "cloud_redirect") + "\\storage";
         }
         RegCloseKey(hKey);
     }
@@ -895,8 +895,8 @@ static std::string FindInterceptStorageRoot() {
     const char* home = getenv("HOME");
     if (home) {
         std::string paths[] = {
-            std::string(home) + "/.steam/steam/cloud_redirect/storage",
-            std::string(home) + "/.local/share/Steam/cloud_redirect/storage",
+            FileUtil::LocalNamespaceDir(std::string(home) + "/.steam/steam", "cloud_redirect") + "/storage",
+            FileUtil::LocalNamespaceDir(std::string(home) + "/.local/share/Steam", "cloud_redirect") + "/storage",
         };
         namespace fs = std::filesystem;
         for (auto& p : paths) {
@@ -1310,7 +1310,7 @@ bool IsCliMode(int argc, char** argv) {
 }
 
 static void PrintUsage() {
-    fprintf(stderr, "Usage: cloud_redirect --cli <command> [args...]\n");
+    fprintf(stderr, "Usage: HexorCloudRedirect_cli <command> [args...]\n");
     fprintf(stderr, "\nCommands:\n");
     fprintf(stderr, "  auth-status <provider>                    Check authentication status\n");
     fprintf(stderr, "  list-remote-apps <provider> <account_id>  List apps in cloud (full scan)\n");

@@ -15,8 +15,8 @@ namespace CloudRedirect.Services;
 /// </summary>
 internal static class AppUpdater
 {
-    private const string RepoOwner = "madoiscool";
-    private const string RepoName = "CloudRedirect";
+    private const string RepoOwner = "HexorTeam";
+    private const string RepoName = "HexorCloudRedirect";
     // Uses /releases (not /releases/latest) so prerelease/draft flags and tag
     // suffixes can be filtered client-side.
     private const string ReleasesApiUrl = $"https://api.github.com/repos/{RepoOwner}/{RepoName}/releases";

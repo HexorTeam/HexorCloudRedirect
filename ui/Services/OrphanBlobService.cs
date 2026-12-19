@@ -72,7 +72,7 @@ internal sealed class OrphanBlobService
         HashSet<string> referenced;
         try
         {
-            var ftPath = Path.Combine(_steamPath, "cloud_redirect", "storage", accountId, appId, "file_tokens.dat");
+            var ftPath = Path.Combine(SteamDetector.GetDataDir(_steamPath), "storage", accountId, appId, "file_tokens.dat");
             referenced = FileTokensParser.ReadFromDisk(ftPath);
         }
         catch (Exception ex)

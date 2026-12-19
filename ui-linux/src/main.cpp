@@ -16,6 +16,7 @@ using namespace Qt::StringLiterals;
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+    // Keep the desktop/DBus identity stable; local paths are explicit in utils.h.
     app.setOrganizationName("CloudRedirect");
     app.setApplicationName("CloudRedirect");
     app.setApplicationVersion(CR_VERSION);
