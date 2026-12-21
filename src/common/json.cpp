@@ -11,9 +11,9 @@ const Value& Value::operator[](const char* key) const {
 }
 
 const Value& Value::operator[](const std::string& key) const {
-    if (type != Type::Object || !objVal) return g_null;
-    auto it = objVal->find(key);
-    return (it != objVal->end()) ? it->second : g_null;
+    if (type != Type::Object) return g_null;
+    auto it = objVal.find(key);
+    return (it != objVal.end()) ? it->second : g_null;
 }
 
 const Value& Value::operator[](size_t idx) const {
@@ -22,17 +22,12 @@ const Value& Value::operator[](size_t idx) const {
 }
 
 bool Value::has(const std::string& key) const {
-    return type == Type::Object && objVal && objVal->count(key) > 0;
-}
-
-const std::unordered_map<std::string, Value>& Value::obj() const {
-    static const std::unordered_map<std::string, Value> empty;
-    return objVal ? *objVal : empty;
+    return type == Type::Object && objVal.count(key) > 0;
 }
 
 size_t Value::size() const {
     if (type == Type::Array) return arrVal.size();
-    if (type == Type::Object) return objVal ? objVal->size() : 0;
+    if (type == Type::Object) return objVal.size();
     return 0;
 }
 
@@ -197,7 +192,6 @@ struct Parser {
         next(); // skip {
         Value v;
         v.type = Type::Object;
-        v.objVal = std::make_unique<std::unordered_map<std::string, Value>>();
         skipWs();
         if (peek() == '}') { next(); --depth; return v; }
         while (true) {
@@ -207,7 +201,7 @@ struct Parser {
             skipWs();
             next(); // skip :
             auto val = parseValue();
-            (*v.objVal)[key.strVal] = std::move(val);
+            v.objVal[key.strVal] = std::move(val);
             skipWs();
             if (peek() == ',') { next(); continue; }
             if (peek() == '}') { next(); break; }
@@ -317,9 +311,7 @@ Value Array() {
 }
 
 Value Object() {
-    Value v; v.type = Type::Object;
-    v.objVal = std::make_unique<std::unordered_map<std::string, Value>>();
-    return v;
+    Value v; v.type = Type::Object; return v;
 }
 
 bool DeepEqual(const Value& a, const Value& b) {
