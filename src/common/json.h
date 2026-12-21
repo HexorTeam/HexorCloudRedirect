@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include <unordered_map>
+#include <memory>
 #include <cstdint>
 
 namespace Json {
@@ -14,12 +15,16 @@ struct Value {
     double numVal = 0;
     std::string strVal;
     std::vector<Value> arrVal;
-    std::unordered_map<std::string, Value> objVal;
+    // GCC libstdc++ rejects unordered_map<string, Value> inside Value:
+    // instantiating pair<const string, Value> needs complete Value. Store
+    // objects behind a pointer so Value itself stays complete.
+    std::unique_ptr<std::unordered_map<std::string, Value>> objVal;
 
     const Value& operator[](const char* key) const;
     const Value& operator[](const std::string& key) const;
     const Value& operator[](size_t idx) const;
     bool has(const std::string& key) const;
+    const std::unordered_map<std::string, Value>& obj() const;
 
     const std::string& str() const { return strVal; }
     int64_t integer() const { return (int64_t)numVal; }

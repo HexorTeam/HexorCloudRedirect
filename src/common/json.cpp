@@ -11,9 +11,9 @@ const Value& Value::operator[](const char* key) const {
 }
 
 const Value& Value::operator[](const std::string& key) const {
-    if (type != Type::Object) return g_null;
-    auto it = objVal.find(key);
-    return (it != objVal.end()) ? it->second : g_null;
+    if (type != Type::Object || !objVal) return g_null;
+    auto it = objVal->find(key);
+    return (it != objVal->end()) ? it->second : g_null;
 }
 
 const Value& Value::operator[](size_t idx) const {
@@ -22,12 +22,17 @@ const Value& Value::operator[](size_t idx) const {
 }
 
 bool Value::has(const std::string& key) const {
-    return type == Type::Object && objVal.count(key) > 0;
+    return type == Type::Object && objVal && objVal->count(key) > 0;
+}
+
+const std::unordered_map<std::string, Value>& Value::obj() const {
+    static const std::unordered_map<std::string, Value> empty;
+    return objVal ? *objVal : empty;
 }
 
 size_t Value::size() const {
     if (type == Type::Array) return arrVal.size();
-    if (type == Type::Object) return objVal.size();
+    if (type == Type::Object) return objVal ? objVal->size() : 0;
     return 0;
 }
 
@@ -192,6 +197,7 @@ struct Parser {
         next(); // skip {
         Value v;
         v.type = Type::Object;
+        v.objVal = std::make_unique<std::unordered_map<std::string, Value>>();
         skipWs();
         if (peek() == '}') { next(); --depth; return v; }
         while (true) {
@@ -201,7 +207,7 @@ struct Parser {
             skipWs();
             next(); // skip :
             auto val = parseValue();
-            v.objVal[key.strVal] = std::move(val);
+            (*v.objVal)[key.strVal] = std::move(val);
             skipWs();
             if (peek() == ',') { next(); continue; }
             if (peek() == '}') { next(); break; }
@@ -278,7 +284,7 @@ static void StringifyImpl(const Value& val, std::string& out, int depth) {
             out += '{';
             if (depth < MAX_DEPTH) {
                 bool first = true;
-                for (auto& [k, v] : val.objVal) {
+                for (auto& [k, v] : val.obj()) {
                     if (!first) out += ',';
                     first = false;
                     EscapeStr(k, out);
@@ -311,7 +317,9 @@ Value Array() {
 }
 
 Value Object() {
-    Value v; v.type = Type::Object; return v;
+    Value v; v.type = Type::Object;
+    v.objVal = std::make_unique<std::unordered_map<std::string, Value>>();
+    return v;
 }
 
 bool DeepEqual(const Value& a, const Value& b) {
@@ -327,10 +335,10 @@ bool DeepEqual(const Value& a, const Value& b) {
                 if (!DeepEqual(a.arrVal[i], b.arrVal[i])) return false;
             return true;
         case Type::Object:
-            if (a.objVal.size() != b.objVal.size()) return false;
-            for (const auto& [key, av] : a.objVal) {
-                auto it = b.objVal.find(key);
-                if (it == b.objVal.end() || !DeepEqual(av, it->second)) return false;
+            if (a.obj().size() != b.obj().size()) return false;
+            for (const auto& [key, av] : a.obj()) {
+                auto it = b.obj().find(key);
+                if (it == b.obj().end() || !DeepEqual(av, it->second)) return false;
             }
             return true;
     }
