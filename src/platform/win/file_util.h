@@ -73,6 +73,15 @@ inline std::filesystem::path Utf8ToPath(const std::string& utf8) {
     return std::filesystem::path(std::move(wide));
 }
 
+inline std::string LocalNamespaceDir(const std::string& parent, const std::string& legacyName) {
+    const auto base = Utf8ToPath(parent);
+    const auto preferred = base / L"HexorCloudRedirect";
+    const auto legacy = base / Utf8ToPath(legacyName);
+    std::error_code ec;
+    if (std::filesystem::exists(preferred, ec) || ec) return PathToUtf8(preferred);
+    return PathToUtf8(std::filesystem::is_directory(legacy, ec) ? legacy : preferred);
+}
+
 // Prepend \\?\ to absolute paths to bypass the 260-char MAX_PATH limit.
 inline std::filesystem::path LongPath(const std::filesystem::path& p) {
     const auto& s = p.native();
