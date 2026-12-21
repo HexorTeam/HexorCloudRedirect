@@ -12,6 +12,8 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.ver.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
 
@@ -71,3 +73,44 @@ jobs:
             --generate-notes `
             dist/HexorCloudRedirect.dll dist/HexorCloudRedirect.dll.sha256 `
             dist/HexorCloudRedirect.exe dist/HexorCloudRedirect.exe.sha256
+
+  release-linux:
+    needs: release
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++-multilib qt6-base-dev qt6-declarative-dev qt6-tools-dev libcurl4-openssl-dev:i386 libssl-dev:i386 zlib1g-dev:i386 libbrotli-dev:i386 libzstd-dev:i386 libpsl-dev:i386
+
+      - name: Build Linux Steam library and CLI
+        run: |
+          mkdir -p deps/install32/lib
+          ln -s /usr/lib/i386-linux-gnu/libcurl.a deps/install32/lib/libcurl.a
+          ln -s /usr/lib/i386-linux-gnu/libssl.a deps/install32/lib/libssl.a
+          ln -s /usr/lib/i386-linux-gnu/libcrypto.a deps/install32/lib/libcrypto.a
+          cmake -S . -B build-linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DLINUX_32BIT=ON -DDEPS32_PREFIX="$GITHUB_WORKSPACE/deps/install32"
+          cmake --build build-linux --parallel 2 --target cloud_redirect HexorCloudRedirect_cli
+          file build-linux/HexorCloudRedirect.so build-linux/HexorCloudRedirect_cli
+
+      - name: Build Linux app
+        run: |
+          cmake -S ui-linux -B build-ui -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-ui --parallel 2
+
+      - name: Collect Linux assets
+        run: |
+          mkdir -p dist
+          cp build-linux/HexorCloudRedirect.so build-linux/HexorCloudRedirect_cli build-ui/HexorCloudRedirect dist/
+          for f in HexorCloudRedirect.so HexorCloudRedirect_cli HexorCloudRedirect; do
+            sha256sum "dist/$f" | cut -d' ' -f1 > "dist/$f.sha256"
+          done
+          tar -czf dist/HexorCloudRedirect-linux-x64.tar.gz -C dist HexorCloudRedirect.so HexorCloudRedirect.so.sha256 HexorCloudRedirect_cli HexorCloudRedirect_cli.sha256 HexorCloudRedirect HexorCloudRedirect.sha256
+
+      - name: Upload Linux release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ needs.release.outputs.tag }}" dist/* --repo "${{ github.repository }}"
