@@ -89,8 +89,8 @@ jobs:
       - name: Build Linux Steam library and CLI (32-bit)
         run: |
           apt-get download libcurl4-openssl-dev:i386
+          mkdir -p deps/curl32 deps/install32/lib
           dpkg-deb -x libcurl4-openssl-dev_*_i386.deb deps/curl32
-          mkdir -p deps/install32/lib
           ln -sfn ../curl32/usr/include/i386-linux-gnu deps/install32/include
           ln -sf ../../curl32/usr/lib/i386-linux-gnu/libcurl.a deps/install32/lib/libcurl.a
           ln -sf /usr/lib/i386-linux-gnu/libssl.a deps/install32/lib/libssl.a
@@ -129,4 +129,9 @@ jobs:
       - name: Upload Linux release assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ needs.release.outputs.tag }}" dist/* --repo "${{ github.repository }}"
+        run: |
+          gh release upload "${{ needs.release.outputs.tag }}" \
+            dist/HexorCloudRedirect \
+            dist/*.sha256 \
+            dist/*.tar.gz \
+            --repo "${{ github.repository }}"
