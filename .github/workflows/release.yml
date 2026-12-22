@@ -86,7 +86,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build g++-multilib qt6-base-dev qt6-declarative-dev qt6-tools-dev libcurl4-openssl-dev libssl-dev libssl-dev:i386 zlib1g-dev zlib1g-dev:i386 libbrotli-dev libbrotli-dev:i386 libzstd-dev libzstd-dev:i386 libpsl-dev libpsl-dev:i386
 
-      - name: Build Linux Steam library and CLI (32-bit)
+      - name: Build Linux Steam library and CLI (32-bit, optional)
+        continue-on-error: true
         run: |
           apt-get download libcurl4-openssl-dev:i386
           mkdir -p deps/curl32 deps/install32/lib
@@ -113,17 +114,26 @@ jobs:
       - name: Collect Linux assets
         run: |
           mkdir -p dist/linux32 dist/linux64
-          cp build-linux32/HexorCloudRedirect.so build-linux32/HexorCloudRedirect_cli dist/linux32/
+          if [ -f build-linux32/HexorCloudRedirect.so ] && [ -f build-linux32/HexorCloudRedirect_cli ]; then
+            cp build-linux32/HexorCloudRedirect.so build-linux32/HexorCloudRedirect_cli dist/linux32/
+          else
+            echo '32-bit hook build unavailable; publishing 64-bit hook only.'
+            rmdir dist/linux32
+          fi
           cp build-linux64/HexorCloudRedirect.so build-linux64/HexorCloudRedirect_cli dist/linux64/
           cp build-ui/HexorCloudRedirect dist/
           for d in linux32 linux64; do
-            for f in HexorCloudRedirect.so HexorCloudRedirect_cli; do
-              sha256sum "dist/$d/$f" | cut -d' ' -f1 > "dist/$d/$f.sha256"
-            done
+            if [ -d "dist/$d" ]; then
+              for f in HexorCloudRedirect.so HexorCloudRedirect_cli; do
+                sha256sum "dist/$d/$f" | cut -d' ' -f1 > "dist/$d/$f.sha256"
+              done
+            fi
           done
           sha256sum dist/HexorCloudRedirect | cut -d' ' -f1 > dist/HexorCloudRedirect.sha256
           tar -czf dist/HexorCloudRedirect-linux-x64.tar.gz -C dist HexorCloudRedirect HexorCloudRedirect.sha256
-          tar -czf dist/HexorCloudRedirect-linux-x86.tar.gz -C dist/linux32 HexorCloudRedirect.so HexorCloudRedirect.so.sha256 HexorCloudRedirect_cli HexorCloudRedirect_cli.sha256
+          if [ -d dist/linux32 ]; then
+            tar -czf dist/HexorCloudRedirect-linux-x86.tar.gz -C dist/linux32 HexorCloudRedirect.so HexorCloudRedirect.so.sha256 HexorCloudRedirect_cli HexorCloudRedirect_cli.sha256
+          fi
           tar -czf dist/HexorCloudRedirect-linux-x64-hook.tar.gz -C dist/linux64 HexorCloudRedirect.so HexorCloudRedirect.so.sha256 HexorCloudRedirect_cli HexorCloudRedirect_cli.sha256
 
       - name: Upload Linux release assets
