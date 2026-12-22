@@ -84,12 +84,15 @@ jobs:
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++-multilib qt6-base-dev qt6-declarative-dev qt6-tools-dev libcurl4-openssl-dev libcurl4-openssl-dev:i386 libssl-dev libssl-dev:i386 zlib1g-dev zlib1g-dev:i386 libbrotli-dev libbrotli-dev:i386 libzstd-dev libzstd-dev:i386 libpsl-dev libpsl-dev:i386
+          sudo apt-get install -y cmake ninja-build g++-multilib qt6-base-dev qt6-declarative-dev qt6-tools-dev libcurl4-openssl-dev libssl-dev libssl-dev:i386 zlib1g-dev zlib1g-dev:i386 libbrotli-dev libbrotli-dev:i386 libzstd-dev libzstd-dev:i386 libpsl-dev libpsl-dev:i386
 
       - name: Build Linux Steam library and CLI (32-bit)
         run: |
+          apt-get download libcurl4-openssl-dev:i386
+          dpkg-deb -x libcurl4-openssl-dev_*_i386.deb deps/curl32
           mkdir -p deps/install32/lib
-          ln -sf /usr/lib/i386-linux-gnu/libcurl.a deps/install32/lib/libcurl.a
+          ln -sfn ../curl32/usr/include/i386-linux-gnu deps/install32/include
+          ln -sf ../../curl32/usr/lib/i386-linux-gnu/libcurl.a deps/install32/lib/libcurl.a
           ln -sf /usr/lib/i386-linux-gnu/libssl.a deps/install32/lib/libssl.a
           ln -sf /usr/lib/i386-linux-gnu/libcrypto.a deps/install32/lib/libcrypto.a
           cmake -S . -B build-linux32 -G Ninja -DCMAKE_BUILD_TYPE=Release -DLINUX_32BIT=ON -DDEPS32_PREFIX="$GITHUB_WORKSPACE/deps/install32"
