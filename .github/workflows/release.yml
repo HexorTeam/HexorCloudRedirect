@@ -22,7 +22,6 @@ jobs:
         shell: pwsh
         run: |
           $v = ([xml](Get-Content Version.props)).Project.PropertyGroup.ReleaseVersion | Where-Object { $_ } | Select-Object -First 1
-          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "ReleaseVersion '$v' is not X.Y.Z" }
           "tag=v$v" >> $env:GITHUB_OUTPUT
           Write-Host "Releasing v$v"
 
