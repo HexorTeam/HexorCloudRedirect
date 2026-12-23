@@ -196,56 +196,56 @@ static std::vector<uint8_t> HexToSha(const std::string& hex) {
 
 std::string SerializeState(const CloudAppState& state) {
     Json::Value root = Json::Object();
-    root.objVal["v"] = Json::Number((double)state.version);
-    root.objVal["cn"] = Json::Number((double)state.cn);
-    root.objVal["build_id"] = Json::Number((double)state.appBuildId);
+    root.set("v") = Json::Number((double)state.version);
+    root.set("cn") = Json::Number((double)state.cn);
+    root.set("build_id") = Json::Number((double)state.appBuildId);
 
     // Quota (only emit when present so v1 readers see no unknown field)
     if (state.quota.fetchedAtUnix != 0 ||
         state.quota.quotaBytes != 0 ||
         state.quota.maxNumFiles != 0) {
         Json::Value q = Json::Object();
-        q.objVal["bytes"] = Json::Number((double)state.quota.quotaBytes);
-        q.objVal["files"] = Json::Number((double)state.quota.maxNumFiles);
-        q.objVal["at"] = Json::Number((double)state.quota.fetchedAtUnix);
-        q.objVal["build"] = Json::Number((double)state.quota.lastSeenBuildId);
-        root.objVal["quota"] = std::move(q);
+        q.set("bytes") = Json::Number((double)state.quota.quotaBytes);
+        q.set("files") = Json::Number((double)state.quota.maxNumFiles);
+        q.set("at") = Json::Number((double)state.quota.fetchedAtUnix);
+        q.set("build") = Json::Number((double)state.quota.lastSeenBuildId);
+        root.set("quota") = std::move(q);
     }
 
     if (state.hasActiveSession()) {
         Json::Value sess = Json::Object();
-        sess.objVal["client_id"] = Json::String(std::to_string(state.session.clientId));
-        sess.objVal["machine"] = Json::String(state.session.machineName);
-        sess.objVal["time"] = Json::Number((double)state.session.timeLastUpdated);
-        sess.objVal["op"] = Json::String(state.session.operation);
-        root.objVal["session"] = std::move(sess);
+        sess.set("client_id") = Json::String(std::to_string(state.session.clientId));
+        sess.set("machine") = Json::String(state.session.machineName);
+        sess.set("time") = Json::Number((double)state.session.timeLastUpdated);
+        sess.set("op") = Json::String(state.session.operation);
+        root.set("session") = std::move(sess);
     }
 
     if (!state.machines.empty()) {
         Json::Value arr = Json::Array();
         for (const auto& m : state.machines)
             arr.arrVal.push_back(Json::String(m));
-        root.objVal["machines"] = std::move(arr);
+        root.set("machines") = std::move(arr);
     }
 
     Json::Value files = Json::Object();
     for (const auto& [name, entry] : state.files) {
         if (IsReservedBlobFilename(name)) continue;
         Json::Value obj = Json::Object();
-        obj.objVal["sha"] = Json::String(ShaToHex(entry.sha));
-        obj.objVal["ts"] = Json::Number((double)entry.timestamp);
-        obj.objVal["size"] = Json::Number((double)entry.size);
+        obj.set("sha") = Json::String(ShaToHex(entry.sha));
+        obj.set("ts") = Json::Number((double)entry.timestamp);
+        obj.set("size") = Json::Number((double)entry.size);
         if (entry.persistState != 0)
-            obj.objVal["ps"] = Json::Number((double)entry.persistState);
+            obj.set("ps") = Json::Number((double)entry.persistState);
         if (entry.platformsToSync != 0xFFFFFFFFu)
-            obj.objVal["pt"] = Json::Number((double)entry.platformsToSync);
+            obj.set("pt") = Json::Number((double)entry.platformsToSync);
         if (entry.rootIndex != 0)
-            obj.objVal["root"] = Json::Number((double)entry.rootIndex);
+            obj.set("root") = Json::Number((double)entry.rootIndex);
         if (entry.machineIndex != 0)
-            obj.objVal["machine"] = Json::Number((double)entry.machineIndex);
-        files.objVal[name] = std::move(obj);
+            obj.set("machine") = Json::Number((double)entry.machineIndex);
+        files.set(name) = std::move(obj);
     }
-    root.objVal["files"] = std::move(files);
+    root.set("files") = std::move(files);
 
     return Json::Stringify(root);
 }
@@ -294,7 +294,7 @@ bool DeserializeState(const std::string& json, CloudAppState& outState) {
 
     constexpr size_t MAX_FILES = 100000;
     if (root.has("files") && root["files"].type == Json::Type::Object) {
-        for (const auto& [name, val] : root["files"].objVal) {
+        for (const auto& [name, val] : root["files"].obj()) {
             if (outState.files.size() >= MAX_FILES) {
                 LOG("[AppState] DeserializeState: entry limit reached (%zu), rejecting",
                     MAX_FILES);

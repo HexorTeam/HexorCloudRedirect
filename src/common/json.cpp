@@ -4,6 +4,36 @@
 
 namespace Json {
 
+// Defined here, after Value is complete, which GCC 11 requires for the pair type.
+struct Value::Obj {
+    std::unordered_map<std::string, Value> m;
+};
+
+Value::Value() = default;
+
+Value::Value(Value&& other) noexcept
+    : type(other.type), boolVal(other.boolVal), numVal(other.numVal),
+      strVal(std::move(other.strVal)), arrVal(std::move(other.arrVal)),
+      objVal(other.objVal) {
+    other.type = Type::Null;
+    other.boolVal = false;
+    other.numVal = 0;
+    other.objVal = nullptr;
+}
+
+Value& Value::operator=(Value&& other) noexcept {
+    if (this == &other) return *this;
+    std::swap(type, other.type);
+    std::swap(boolVal, other.boolVal);
+    std::swap(numVal, other.numVal);
+    std::swap(strVal, other.strVal);
+    std::swap(arrVal, other.arrVal);
+    std::swap(objVal, other.objVal);
+    return *this;
+}
+
+Value::~Value() { delete objVal; }
+
 static const Value g_null;
 
 const Value& Value::operator[](const char* key) const {
@@ -11,9 +41,9 @@ const Value& Value::operator[](const char* key) const {
 }
 
 const Value& Value::operator[](const std::string& key) const {
-    if (type != Type::Object) return g_null;
-    auto it = objVal.find(key);
-    return (it != objVal.end()) ? it->second : g_null;
+    if (type != Type::Object || !objVal) return g_null;
+    auto it = objVal->m.find(key);
+    return (it != objVal->m.end()) ? it->second : g_null;
 }
 
 const Value& Value::operator[](size_t idx) const {
@@ -22,12 +52,36 @@ const Value& Value::operator[](size_t idx) const {
 }
 
 bool Value::has(const std::string& key) const {
-    return type == Type::Object && objVal.count(key) > 0;
+    return type == Type::Object && objVal && objVal->m.count(key) > 0;
+}
+
+const std::unordered_map<std::string, Value>& Value::obj() const {
+    static const std::unordered_map<std::string, Value> empty;
+    return (type == Type::Object && objVal) ? objVal->m : empty;
+}
+
+const Value* Value::find(const std::string& key) const {
+    if (type != Type::Object || !objVal) return nullptr;
+    auto it = objVal->m.find(key);
+    return it == objVal->m.end() ? nullptr : &it->second;
+}
+
+Value& Value::set(const std::string& key) {
+    if (type != Type::Object) {
+        type = Type::Object;
+        objVal = new Obj();
+    }
+    if (!objVal) objVal = new Obj();
+    return objVal->m[key];
+}
+
+void Value::setAll(std::initializer_list<std::tuple<const char*, Value>> kv) {
+    for (const auto& p : kv) set(std::get<0>(p)) = std::move(const_cast<Value&>(std::get<1>(p)));
 }
 
 size_t Value::size() const {
     if (type == Type::Array) return arrVal.size();
-    if (type == Type::Object) return objVal.size();
+    if (type == Type::Object) return objVal ? objVal->m.size() : 0;
     return 0;
 }
 
@@ -191,7 +245,8 @@ struct Parser {
         ++depth;
         next(); // skip {
         Value v;
-        v.type = Type::Object;
+        v.set("");
+        v.objVal->m.clear();
         skipWs();
         if (peek() == '}') { next(); --depth; return v; }
         while (true) {
@@ -201,7 +256,7 @@ struct Parser {
             skipWs();
             next(); // skip :
             auto val = parseValue();
-            v.objVal[key.strVal] = std::move(val);
+            v.objVal->m[key.strVal] = std::move(val);
             skipWs();
             if (peek() == ',') { next(); continue; }
             if (peek() == '}') { next(); break; }
@@ -311,7 +366,10 @@ Value Array() {
 }
 
 Value Object() {
-    Value v; v.type = Type::Object; return v;
+    Value v;
+    v.set("");
+    v.objVal->m.clear();
+    return v;
 }
 
 bool DeepEqual(const Value& a, const Value& b) {

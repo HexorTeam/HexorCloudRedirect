@@ -405,7 +405,7 @@ static void EnsureInitialized(bool loadLegacySlssteam = true) {
                 Json::Value root = Json::Parse(
                     std::string(reinterpret_cast<const char*>(data.data()), data.size()));
                 if (root.type != Json::Type::Object) return true;
-                for (const auto& [appIdStr, appVal] : root.objVal) {
+                for (const auto& [appIdStr, appVal] : root.obj()) {
                     uint32_t appId = (uint32_t)strtoul(appIdStr.c_str(), nullptr, 10);
                     if (appId == 0) continue;
                     out[appId] = Json::Stringify(appVal);
@@ -444,13 +444,14 @@ static void EnsureInitialized(bool loadLegacySlssteam = true) {
                     if (resetApps.count(appId)) {
                         mergedEntry = json;
                     } else {
-                        std::string baseEntry = root.has(key)
-                            ? Json::Stringify(root.objVal[key]) : std::string();
+                        const Json::Value* existing = root.find(key);
+                        std::string baseEntry = existing ? Json::Stringify(*existing) : std::string();
                         mergedEntry = StatsStore::MergeAppStatsJson(baseEntry, json);
                     }
                     Json::Value appVal = Json::Parse(mergedEntry);
-                    if (!root.has(key) || !Json::DeepEqual(root.objVal[key], appVal)) {
-                        root.objVal[key] = std::move(appVal);
+                    const Json::Value* existing = root.find(key);
+                    if (!existing || !Json::DeepEqual(*existing, appVal)) {
+                        root.set(key) = std::move(appVal);
                         changed = true;
                     }
                 }

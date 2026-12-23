@@ -94,9 +94,9 @@ bool CloudProviderBase::LoadTokens() {
 bool CloudProviderBase::SaveTokens() {
     if (!m_tokenStore) return false;
     auto obj = Json::Object();
-    obj.objVal["access_token"] = Json::String(m_tok.access);
-    obj.objVal["refresh_token"] = Json::String(m_tok.refresh);
-    obj.objVal["expires_at"] = Json::Number((double)m_tok.expiresAt);
+    obj.set("access_token") = Json::String(m_tok.access);
+    obj.set("refresh_token") = Json::String(m_tok.refresh);
+    obj.set("expires_at") = Json::Number((double)m_tok.expiresAt);
 
     std::string json = Json::Stringify(obj);
     if (!m_tokenStore->Write(m_tokenPath, json)) {

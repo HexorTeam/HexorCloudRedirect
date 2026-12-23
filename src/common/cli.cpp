@@ -523,7 +523,7 @@ std::string CmdListAllStats(const std::string& provider) {
                 // {"<appId>": {stats...}} -> one entry per app.
                 Json::Value root = Json::Parse(content);
                 if (root.type != Json::Type::Object) continue;
-                for (const auto& [appIdStr, appVal] : root.objVal) {
+                for (const auto& [appIdStr, appVal] : root.obj()) {
                     if (appIdStr == accountScope) continue;
                     emit(accountId, appIdStr, Json::Stringify(appVal));
                 }

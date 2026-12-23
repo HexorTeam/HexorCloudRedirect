@@ -337,8 +337,8 @@ bool OneDriveProvider::SimpleUpload(uint32_t accountId, uint32_t appId,
     if (timestamp > 0 && !itemId.empty()) {
         auto meta = Json::Object();
         auto fsi = Json::Object();
-        fsi.objVal["lastModifiedDateTime"] = Json::String(UnixToIso8601(timestamp));
-        meta.objVal["fileSystemInfo"] = std::move(fsi);
+        fsi.set("lastModifiedDateTime") = Json::String(UnixToIso8601(timestamp));
+        meta.set("fileSystemInfo") = std::move(fsi);
         ApiRequest("PATCH", "/v1.0/me/drive/items/" + itemId,
                    Json::Stringify(meta));
     }
@@ -355,8 +355,8 @@ bool OneDriveProvider::SessionUpload(uint32_t accountId, uint32_t appId,
     // create upload session
     auto sessionBody = Json::Object();
     auto item = Json::Object();
-    item.objVal["@microsoft.graph.conflictBehavior"] = Json::String("replace");
-    sessionBody.objVal["item"] = std::move(item);
+    item.set("@microsoft.graph.conflictBehavior") = Json::String("replace");
+    sessionBody.set("item") = std::move(item);
 
     auto r = ApiRequest("POST", itemPath + "/createUploadSession",
                          Json::Stringify(sessionBody));
@@ -460,8 +460,8 @@ bool OneDriveProvider::SessionUpload(uint32_t accountId, uint32_t appId,
         if (timestamp > 0 && !itemId.empty()) {
             auto meta = Json::Object();
             auto fsi = Json::Object();
-            fsi.objVal["lastModifiedDateTime"] = Json::String(UnixToIso8601(timestamp));
-            meta.objVal["fileSystemInfo"] = std::move(fsi);
+            fsi.set("lastModifiedDateTime") = Json::String(UnixToIso8601(timestamp));
+            meta.set("fileSystemInfo") = std::move(fsi);
             ApiRequest("PATCH", "/v1.0/me/drive/items/" + itemId,
                        Json::Stringify(meta));
         }

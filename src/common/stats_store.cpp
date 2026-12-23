@@ -1021,7 +1021,7 @@ static bool ParseAppStatsJson(const std::string& content, AppStats& out) {
         // Per-device sub-totals (authoritative). Object: deviceId -> {windows,mac,linux}.
         const auto& pd = pt["per_device"];
         if (pd.type == Json::Type::Object) {
-            for (const auto& [dev, v] : pd.objVal) {
+            for (const auto& [dev, v] : pd.obj()) {
                 if (v.type != Json::Type::Object) continue;
                 DevicePlaytime dp;
                 dp.windows = (uint32_t)v["windows"].integer();
@@ -1032,7 +1032,7 @@ static bool ParseAppStatsJson(const std::string& content, AppStats& out) {
                 const auto& days = v["days"];
                 if (days.type == Json::Type::Object) {
                     out.playtime.daysTracked = true;
-                    for (const auto& [dayStr, mins] : days.objVal) {
+                    for (const auto& [dayStr, mins] : days.obj()) {
                         try {
                             dp.days[(uint32_t)std::stoul(dayStr)] =
                                 (uint32_t)mins.integer();
@@ -1061,29 +1061,29 @@ static bool ParseAppStatsJson(const std::string& content, AppStats& out) {
 // Serialize the stats document (everything except the raw schema blob) to JSON.
 static std::string BuildAppStatsJson(const AppStats& stats) {
     Json::Value root = Json::Object();
-    root.objVal["crc_stats"] = Json::Number(stats.crcStats);
+    root.set("crc_stats") = Json::Number(stats.crcStats);
 
     Json::Value statsArr = Json::Array();
     for (auto& s : stats.stats) {
         Json::Value item = Json::Object();
-        item.objVal["id"] = Json::Number(s.statId);
-        item.objVal["value"] = Json::Number(s.value);
+        item.set("id") = Json::Number(s.statId);
+        item.set("value") = Json::Number(s.value);
         if (s.merge != StatMerge::Overwrite)
-            item.objVal["merge"] = Json::Number((uint32_t)s.merge);
+            item.set("merge") = Json::Number((uint32_t)s.merge);
         statsArr.arrVal.push_back(std::move(item));
     }
-    root.objVal["stats"] = std::move(statsArr);
+    root.set("stats") = std::move(statsArr);
 
     Json::Value achArr = Json::Array();
     for (auto& a : stats.achievements) {
         Json::Value item = Json::Object();
-        item.objVal["stat_id"] = Json::Number(a.statId);
-        item.objVal["bits"] = Json::Number(a.bits);
+        item.set("stat_id") = Json::Number(a.statId);
+        item.set("bits") = Json::Number(a.bits);
         Json::Value times = Json::Array();
         for (int i = 0; i < 32; i++) {
             times.arrVal.push_back(Json::Number(a.unlockTimes[i]));
         }
-        item.objVal["unlock_times"] = std::move(times);
+        item.set("unlock_times") = std::move(times);
         // Human-readable per-bit names from the schema (may be empty strings).
         bool anyName = false;
         for (int i = 0; i < 32; i++) if (!a.names[i].empty()) { anyName = true; break; }
@@ -1091,38 +1091,38 @@ static std::string BuildAppStatsJson(const AppStats& stats) {
             Json::Value namesArr = Json::Array();
             for (int i = 0; i < 32; i++)
                 namesArr.arrVal.push_back(Json::String(a.names[i]));
-            item.objVal["names"] = std::move(namesArr);
+            item.set("names") = std::move(namesArr);
         }
         achArr.arrVal.push_back(std::move(item));
     }
-    root.objVal["achievements"] = std::move(achArr);
+    root.set("achievements") = std::move(achArr);
 
     Json::Value pt = Json::Object();
-    pt.objVal["minutes_forever"] = Json::Number(stats.playtime.minutesForever);
-    pt.objVal["minutes_2weeks"] = Json::Number(stats.playtime.minutesLastTwoWeeks);
-    pt.objVal["last_played"] = Json::Number(stats.playtime.lastPlayedTime);
-    pt.objVal["windows"] = Json::Number(stats.playtime.playtimeWindows);
-    pt.objVal["mac"] = Json::Number(stats.playtime.playtimeMac);
-    pt.objVal["linux"] = Json::Number(stats.playtime.playtimeLinux);
+    pt.set("minutes_forever") = Json::Number(stats.playtime.minutesForever);
+    pt.set("minutes_2weeks") = Json::Number(stats.playtime.minutesLastTwoWeeks);
+    pt.set("last_played") = Json::Number(stats.playtime.lastPlayedTime);
+    pt.set("windows") = Json::Number(stats.playtime.playtimeWindows);
+    pt.set("mac") = Json::Number(stats.playtime.playtimeMac);
+    pt.set("linux") = Json::Number(stats.playtime.playtimeLinux);
     // Authoritative per-device sub-totals (the merge source of truth).
     Json::Value perDev = Json::Object();
     for (const auto& [dev, dp] : stats.playtime.perDevice) {
         Json::Value d = Json::Object();
-        d.objVal["windows"] = Json::Number(dp.windows);
-        d.objVal["mac"] = Json::Number(dp.mac);
-        d.objVal["linux"] = Json::Number(dp.lin);
+        d.set("windows") = Json::Number(dp.windows);
+        d.set("mac") = Json::Number(dp.mac);
+        d.set("linux") = Json::Number(dp.lin);
         // Only when populated: an older build ignores the key, and a device with
         // nothing in the window writes the same shape it always did.
         if (!dp.days.empty()) {
             Json::Value days = Json::Object();
             for (const auto& [day, mins] : dp.days)
-                days.objVal[std::to_string(day)] = Json::Number(mins);
-            d.objVal["days"] = std::move(days);
+                days.set(std::to_string(day)) = Json::Number(mins);
+            d.set("days") = std::move(days);
         }
-        perDev.objVal[dev] = std::move(d);
+        perDev.set(dev) = std::move(d);
     }
-    pt.objVal["per_device"] = std::move(perDev);
-    root.objVal["playtime"] = std::move(pt);
+    pt.set("per_device") = std::move(perDev);
+    root.set("playtime") = std::move(pt);
 
     return Json::Stringify(root);
 }
@@ -2047,7 +2047,7 @@ static void ApplyPendingEdits() {
 
     const Json::Value& apps = root[acctKey];
     if (apps.type == Json::Type::Object) {
-        for (const auto& [appKey, locks] : apps.objVal) {
+        for (const auto& [appKey, locks] : apps.obj()) {
             uint32_t appId = (uint32_t)strtoul(appKey.c_str(), nullptr, 10);
             if (appId == 0) continue;
 
@@ -2086,8 +2086,12 @@ static void ApplyPendingEdits() {
     }
 
     // Consume only this account's entry; anything left belongs to other accounts.
-    root.objVal.erase(acctKey);
-    if (root.objVal.empty()) {
+    Json::Value kept = Json::Object();
+    for (const auto& [k, v] : root.obj()) {
+        if (k != acctKey) kept.set(k) = std::move(const_cast<Json::Value&>(v));
+    }
+    root = std::move(kept);
+    if (root.obj().empty()) {
         fs::remove(notePath, ec);
     } else {
         std::ofstream out(notePath, std::ios::binary | std::ios::trunc);

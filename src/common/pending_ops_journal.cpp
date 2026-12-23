@@ -33,12 +33,12 @@ std::string PendingPath(uint32_t accountId, uint32_t appId) {
 
 Json::Value EntryToJson(const Entry& entry) {
     Json::Value obj = Json::Object();
-    obj.objVal["operation"] = Json::Number(static_cast<double>(static_cast<uint32_t>(entry.operation)));
-    obj.objVal["machine_name"] = Json::String(entry.machineName);
-    obj.objVal["client_id"] = Json::String(std::to_string(entry.clientId));
-    obj.objVal["time_last_updated"] = Json::Number(static_cast<double>(entry.timeLastUpdated));
-    obj.objVal["os_type"] = Json::Number(static_cast<double>(entry.osType));
-    obj.objVal["device_type"] = Json::Number(static_cast<double>(entry.deviceType));
+    obj.set("operation") = Json::Number(static_cast<double>(static_cast<uint32_t>(entry.operation)));
+    obj.set("machine_name") = Json::String(entry.machineName);
+    obj.set("client_id") = Json::String(std::to_string(entry.clientId));
+    obj.set("time_last_updated") = Json::Number(static_cast<double>(entry.timeLastUpdated));
+    obj.set("os_type") = Json::Number(static_cast<double>(entry.osType));
+    obj.set("device_type") = Json::Number(static_cast<double>(entry.deviceType));
     return obj;
 }
 
@@ -74,9 +74,9 @@ Json::Value BuildRootValue(const std::vector<Entry>& entries,
     Json::Value root = Json::Object();
     Json::Value arr = Json::Array();
     for (const auto& entry : entries) arr.arrVal.push_back(EntryToJson(entry));
-    root.objVal["pending_remote_operations"] = std::move(arr);
+    root.set("pending_remote_operations") = std::move(arr);
     if (currentSession.has_value()) {
-        root.objVal["current_session"] = EntryToJson(*currentSession);
+        root.set("current_session") = EntryToJson(*currentSession);
     }
     return root;
 }

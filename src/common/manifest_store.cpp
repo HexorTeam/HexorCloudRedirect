@@ -136,7 +136,7 @@ static Manifest ParseManifestJson(const std::string& json) {
         return result;
     }
 
-    for (const auto& [filename, entry] : root.objVal) {
+    for (const auto& [filename, entry] : root.obj()) {
         if (result.size() >= MAX_MANIFEST_ENTRIES) {
             LOG("[ManifestStore] ParseManifestJson: entry limit reached (%zu), rejecting manifest",
                 MAX_MANIFEST_ENTRIES);
@@ -158,10 +158,10 @@ static std::string ManifestToJson(const Manifest& manifest) {
     Json::Value root = Json::Object();
     for (const auto& [filename, entry] : manifest) {
         Json::Value obj = Json::Object();
-        obj.objVal["sha"]  = Json::String(ShaToHex(entry.sha));
-        obj.objVal["ts"]   = Json::Number((double)entry.timestamp);
-        obj.objVal["size"] = Json::Number((double)entry.size);
-        root.objVal[filename] = std::move(obj);
+        obj.set("sha")  = Json::String(ShaToHex(entry.sha));
+        obj.set("ts")   = Json::Number((double)entry.timestamp);
+        obj.set("size") = Json::Number((double)entry.size);
+        root.set(filename) = std::move(obj);
     }
     return Json::Stringify(root);
 }

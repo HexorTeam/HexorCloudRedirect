@@ -287,12 +287,12 @@ GoogleDriveProvider::LookupStatus GoogleDriveProvider::LookupAppFolder(uint32_t 
 std::string GoogleDriveProvider::CreateDriveFolder(const std::string& name,
                                                     const std::string& parentId) {
     auto meta = Json::Object();
-    meta.objVal["name"] = Json::String(name);
-    meta.objVal["mimeType"] = Json::String("application/vnd.google-apps.folder");
+    meta.set("name") = Json::String(name);
+    meta.set("mimeType") = Json::String("application/vnd.google-apps.folder");
     if (!parentId.empty()) {
         auto arr = Json::Array();
         arr.arrVal.push_back(Json::String(parentId));
-        meta.objVal["parents"] = std::move(arr);
+        meta.set("parents") = std::move(arr);
     }
     LOG("[GDrive] CreateFolder '%s' under parent=%s (T%zu)",
         name.c_str(), parentId.empty() ? "root" : parentId.c_str(),
@@ -728,13 +728,13 @@ GoogleDriveProvider::UploadStatus GoogleDriveProvider::UploadOrUpdate(
 
     // metadata JSON
     auto meta = Json::Object();
-    meta.objVal["name"] = Json::String(name);
+    meta.set("name") = Json::String(name);
     if (timestamp > 0)
-        meta.objVal["modifiedTime"] = Json::String(UnixToIso8601(timestamp));
+        meta.set("modifiedTime") = Json::String(UnixToIso8601(timestamp));
     if (existingId.empty()) {
         auto arr = Json::Array();
         arr.arrVal.push_back(Json::String(folderId));
-        meta.objVal["parents"] = std::move(arr);
+        meta.set("parents") = std::move(arr);
     }
     std::string metaJson = Json::Stringify(meta);
 
@@ -946,7 +946,7 @@ bool GoogleDriveProvider::MoveFileToFolder(const std::string& fileId,
 
 bool GoogleDriveProvider::RenameDriveItem(const std::string& itemId, const std::string& newName) {
     auto obj = Json::Object();
-    obj.objVal["name"] = Json::String(newName);
+    obj.set("name") = Json::String(newName);
     std::string body = Json::Stringify(obj);
     auto r = ApiRequest("PATCH", "/drive/v3/files/" + itemId + "?fields=id",
                         body, "application/json");

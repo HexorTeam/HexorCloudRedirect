@@ -3460,7 +3460,7 @@ static CloudManifest ParseManifest(const std::vector<uint8_t>& data) {
     std::string mstr(reinterpret_cast<const char*>(data.data()), data.size());
     auto parsed = Json::Parse(mstr);
     if (parsed.type != Json::Type::Object) return manifest;
-    for (auto& [key, val] : parsed.objVal) {
+    for (const auto& [key, val] : parsed.obj()) {
         ManifestEntry entry;
         if (val.type == Json::Type::Number) {
             // Old format: bare number is mod time
@@ -3490,10 +3490,10 @@ static std::string SerializeManifest(const CloudManifest& manifest) {
     Json::Value root = Json::Object();
     for (auto& [filename, entry] : manifest) {
         Json::Value obj = Json::Object();
-        obj.objVal["mod"] = Json::String(std::to_string(entry.mod));
+        obj.set("mod") = Json::String(std::to_string(entry.mod));
         if (entry.del > 0)
-            obj.objVal["del"] = Json::String(std::to_string(entry.del));
-        root.objVal[filename] = obj;
+            obj.set("del") = Json::String(std::to_string(entry.del));
+        root.set(filename) = std::move(obj);
     }
     return Json::Stringify(root);
 }
@@ -4765,7 +4765,7 @@ void Init(const std::string& steamPath, bool cloudSaveOnly, CR_NotifyFn notifyCa
             Json::Value root = Json::Parse(
                 std::string(reinterpret_cast<const char*>(data.data()), data.size()));
             if (root.type != Json::Type::Object) return true;
-            for (const auto& [appIdStr, appVal] : root.objVal) {
+            for (const auto& [appIdStr, appVal] : root.obj()) {
                 uint32_t appId = (uint32_t)strtoul(appIdStr.c_str(), nullptr, 10);
                 if (appId == 0) continue;
                 out[appId] = Json::Stringify(appVal);
@@ -4808,13 +4808,14 @@ void Init(const std::string& steamPath, bool cloudSaveOnly, CR_NotifyFn notifyCa
                 if (resetApps.count(appId)) {
                     mergedEntry = json;
                 } else {
-                    std::string baseEntry = root.has(key)
-                        ? Json::Stringify(root.objVal[key]) : std::string();
+                    const Json::Value* existing = root.find(key);
+                    std::string baseEntry = existing ? Json::Stringify(*existing) : std::string();
                     mergedEntry = StatsStore::MergeAppStatsJson(baseEntry, json);
                 }
                 Json::Value appVal = Json::Parse(mergedEntry);
-                if (!root.has(key) || !Json::DeepEqual(root.objVal[key], appVal)) {
-                    root.objVal[key] = std::move(appVal);
+                const Json::Value* existing = root.find(key);
+                if (!existing || !Json::DeepEqual(*existing, appVal)) {
+                    root.set(key) = std::move(appVal);
                     changed = true;
                 }
             }
