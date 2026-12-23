@@ -52,13 +52,13 @@ jobs:
       - name: Collect assets
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item build/Release/HexorCloudRedirect.dll dist/
-          Copy-Item ui/bin/publish/HexorCloudRedirect.exe dist/
-          foreach ($f in 'HexorCloudRedirect.dll', 'HexorCloudRedirect.exe') {
-            $hash = (Get-FileHash "dist/$f" -Algorithm SHA256).Hash.ToLower()
-            [IO.File]::WriteAllText("dist/$f.sha256", $hash)
-          }
+          New-Item -ItemType Directory -Force dist/win | Out-Null
+          Copy-Item build/Release/HexorCloudRedirect.dll dist/win/
+          Copy-Item ui/bin/publish/HexorCloudRedirect.exe dist/win/
+          Compress-Archive -Path dist/win/* -DestinationPath dist/HexorCloudRedirect-windows.zip -Force
+          # Top-level hashes only: the app and DLL auto-updaters validate through these.
+          $h = (Get-FileHash dist/HexorCloudRedirect-windows.zip -Algorithm SHA256).Hash.ToLower()
+          [IO.File]::WriteAllText("dist/HexorCloudRedirect-windows.sha256", $h)
           Get-ChildItem dist | Format-Table Name, Length
 
       - name: Publish release
@@ -71,8 +71,7 @@ jobs:
             --target "${{ github.sha }}" `
             --title "CloudRedirect ${{ steps.ver.outputs.tag }}" `
             --generate-notes `
-            dist/HexorCloudRedirect.dll dist/HexorCloudRedirect.dll.sha256 `
-            dist/HexorCloudRedirect.exe dist/HexorCloudRedirect.exe.sha256
+            dist/HexorCloudRedirect-windows.zip dist/HexorCloudRedirect-windows.sha256
 
   release-linux:
     needs: release
@@ -113,35 +112,28 @@ jobs:
 
       - name: Collect Linux assets
         run: |
-          mkdir -p dist/linux32 dist/linux64
+          mkdir -p dist/linux/x86 dist/linux/x64
           if [ -f build-linux32/HexorCloudRedirect.so ] && [ -f build-linux32/HexorCloudRedirect_cli ]; then
-            cp build-linux32/HexorCloudRedirect.so build-linux32/HexorCloudRedirect_cli dist/linux32/
+            cp build-linux32/HexorCloudRedirect.so build-linux32/HexorCloudRedirect_cli dist/linux/x86/
           else
-            echo '32-bit hook build unavailable; publishing 64-bit hook only.'
-            rmdir dist/linux32
+            echo '32-bit hook build unavailable; shipping x64 only.'
+            rmdir dist/linux/x86
           fi
-          cp build-linux64/HexorCloudRedirect.so build-linux64/HexorCloudRedirect_cli dist/linux64/
-          cp build-ui/HexorCloudRedirect dist/
-          for d in linux32 linux64; do
-            if [ -d "dist/$d" ]; then
-              for f in HexorCloudRedirect.so HexorCloudRedirect_cli; do
-                sha256sum "dist/$d/$f" | cut -d' ' -f1 > "dist/$d/$f.sha256"
-              done
-            fi
+          cp build-linux64/HexorCloudRedirect.so build-linux64/HexorCloudRedirect_cli dist/linux/x64/
+          cp build-ui/HexorCloudRedirect dist/linux/
+          for d in x86 x64; do
+            for f in HexorCloudRedirect.so HexorCloudRedirect_cli; do
+              [ -d "dist/linux/$d" ] && sha256sum "dist/linux/$d/$f" | cut -d' ' -f1 > "dist/linux/$d/$f.sha256"
+            done
           done
-          sha256sum dist/HexorCloudRedirect | cut -d' ' -f1 > dist/HexorCloudRedirect.sha256
-          tar -czf dist/HexorCloudRedirect-linux-x64.tar.gz -C dist HexorCloudRedirect HexorCloudRedirect.sha256
-          if [ -d dist/linux32 ]; then
-            tar -czf dist/HexorCloudRedirect-linux-x86.tar.gz -C dist/linux32 HexorCloudRedirect.so HexorCloudRedirect.so.sha256 HexorCloudRedirect_cli HexorCloudRedirect_cli.sha256
-          fi
-          tar -czf dist/HexorCloudRedirect-linux-x64-hook.tar.gz -C dist/linux64 HexorCloudRedirect.so HexorCloudRedirect.so.sha256 HexorCloudRedirect_cli HexorCloudRedirect_cli.sha256
+          sha256sum dist/linux/HexorCloudRedirect | cut -d' ' -f1 > dist/linux/HexorCloudRedirect.sha256
+          tar -czf dist/HexorCloudRedirect-linux.tar.gz -C dist linux
+          sha256sum dist/HexorCloudRedirect-linux.tar.gz | cut -d' ' -f1 > dist/HexorCloudRedirect-linux.sha256
 
       - name: Upload Linux release assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "${{ needs.release.outputs.tag }}" \
-            dist/HexorCloudRedirect \
-            dist/*.sha256 \
-            dist/*.tar.gz \
+            dist/HexorCloudRedirect-linux.tar.gz dist/HexorCloudRedirect-linux.sha256 \
             --repo "${{ github.repository }}"

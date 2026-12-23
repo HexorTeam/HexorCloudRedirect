@@ -187,6 +187,7 @@ public partial class MainWindow : FluentWindow
 
         var error = await Services.AppUpdater.DownloadAndApplyAsync(
             _pendingUpdate.DownloadUrl,
+            _pendingUpdate.Sha256Url,
             (pct, status) => Dispatcher.Invoke(() =>
             {
                 UpdateBannerStatus.Text = status;

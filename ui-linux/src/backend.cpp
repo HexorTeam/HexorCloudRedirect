@@ -101,7 +101,7 @@ void Backend::detectSteamPath()
     m_storagePath = crConfigDir() + "/storage";
 
     m_deployed = false;
-    QString crPath = crDataDir() + "/HexorCloudRedirect.so";
+    QString crPath = steamRootDir() + "/HexorCloudRedirect.so";
     m_deployed = QFile::exists(crPath);
 
     // Parse account ID from loginusers.vdf (MostRecent > AutoLogin > Timestamp)

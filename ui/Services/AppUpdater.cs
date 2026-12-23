@@ -50,6 +50,7 @@ internal static class AppUpdater
         public bool UpdateAvailable { get; init; }
         public string? TagName { get; init; }
         public string? DownloadUrl { get; init; }
+        public string? Sha256Url { get; init; }
         public string? AssetName { get; init; }
         /// <summary>Release body (markdown changelog) from GitHub.</summary>
         public string? Body { get; init; }
@@ -102,7 +103,7 @@ internal static class AppUpdater
 
             if (!foundCandidate || remoteVersion == null) return null;
 
-            // Find the GUI exe asset and hash file (exact match to avoid grabbing the CLI exe)
+            // Release ships one Windows zip (GUI exe + DLL) and its hash.
             if (!root.TryGetProperty("assets", out var assets))
                 return null;
 
@@ -112,12 +113,12 @@ internal static class AppUpdater
             foreach (var asset in assets.EnumerateArray())
             {
                 var name = asset.GetProperty("name").GetString() ?? "";
-                if (name.Equals("HexorCloudRedirect.exe", StringComparison.OrdinalIgnoreCase))
+                if (name.Equals("HexorCloudRedirect-windows.zip", StringComparison.OrdinalIgnoreCase))
                 {
                     downloadUrl = asset.GetProperty("browser_download_url").GetString();
                     assetName = name;
                 }
-                else if (name.Equals("HexorCloudRedirect.exe.sha256", StringComparison.OrdinalIgnoreCase))
+                else if (name.Equals("HexorCloudRedirect-windows.sha256", StringComparison.OrdinalIgnoreCase))
                 {
                     sha256Url = asset.GetProperty("browser_download_url").GetString();
                 }
@@ -125,27 +126,8 @@ internal static class AppUpdater
 
             if (downloadUrl == null) return null;
 
-            // Compare local exe hash against published hash; skip if unchanged.
-            if (sha256Url != null)
-            {
-                try
-                {
-                    var remoteHash = (await Http.GetStringAsync(sha256Url)).Trim();
-                    if (remoteHash.Length == 64)
-                    {
-                        var localExePath = Environment.ProcessPath;
-                        if (!string.IsNullOrEmpty(localExePath) && File.Exists(localExePath))
-                        {
-                            var localHash = ComputeFileSHA256(localExePath);
-                            if (string.Equals(localHash, remoteHash, StringComparison.OrdinalIgnoreCase))
-                                return new CheckResult { UpdateAvailable = false };
-                        }
-                    }
-                }
-                catch { /* hash check failed, fall through to version comparison */ }
-            }
-
-            // No hash file available, fall back to version comparison
+            // The hash covers the zip, not the local exe, so it can only detect a
+            // corrupted download. Version comparison decides whether to offer it.
             if (remoteVersion <= localVersion)
                 return new CheckResult { UpdateAvailable = false };
 
@@ -161,6 +143,7 @@ internal static class AppUpdater
                 UpdateAvailable = true,
                 TagName = tagName,
                 DownloadUrl = downloadUrl,
+                Sha256Url = sha256Url,
                 AssetName = assetName,
                 Body = body,
                 HtmlUrl = htmlUrl
@@ -180,9 +163,9 @@ internal static class AppUpdater
         return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
-    // Hard caps on a downloaded update payload. Framework-dependent single-file is ~8 MB;
-    // 50 MB leaves ample headroom while ensuring a hostile or corrupted response cannot
-    // exhaust memory or disk before validation rejects it.
+    // Hard caps on the downloaded Windows zip (GUI exe + DLL). Framework-dependent
+    // single-file is ~8 MB, the DLL ~2 MB; 50 MB leaves headroom while keeping a hostile
+    // or corrupted response from exhausting memory or disk before validation rejects it.
     private const long MinUpdateBytes = 1L * 1024 * 1024;
     private const long MaxUpdateBytes = 50L * 1024 * 1024;
 
@@ -191,9 +174,11 @@ internal static class AppUpdater
     /// Returns an error message on failure, or null on success (the process will exit).
     /// <paramref name="onProgress"/> receives values 0-100 for download progress, or -1 for non-download steps.
     /// </summary>
-    internal static async Task<string?> DownloadAndApplyAsync(string downloadUrl, Action<int, string>? onProgress = null)
+    internal static async Task<string?> DownloadAndApplyAsync(string downloadUrl, string? sha256Url = null,
+        Action<int, string>? onProgress = null)
     {
-        var tempPath = Path.Combine(Path.GetTempPath(), $"HexorCloudRedirect_{Guid.NewGuid():N}.exe");
+        var tempPath = Path.Combine(Path.GetTempPath(), $"HexorCloudRedirect_{Guid.NewGuid():N}.zip");
+        var exePath = Path.Combine(Path.GetTempPath(), $"HexorCloudRedirect_{Guid.NewGuid():N}.exe");
         try
         {
             onProgress?.Invoke(0, "Downloading update...");
@@ -230,34 +215,66 @@ internal static class AppUpdater
                 }
             }
 
-            // Validate: size between 1 MB and 50 MB (framework-dependent single-file ~8 MB)
+            // Validate: size between 1 MB and 50 MB.
             if (bytesRead < MinUpdateBytes || bytesRead > MaxUpdateBytes)
                 return $"Downloaded file has suspicious size ({bytesRead} bytes)";
 
-            // Validate: MZ header (PE executable). Read just the first two bytes back
-            // from the temp file rather than holding the whole payload in memory.
-            byte[] mz = new byte[2];
-            await using (var verify = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            // Verify the archive against the published hash before extracting.
+            if (sha256Url != null)
             {
-                if (await verify.ReadAsync(mz.AsMemory(0, 2)) < 2 || mz[0] != (byte)'M' || mz[1] != (byte)'Z')
-                    return "Downloaded file is not a valid executable";
+                string? remoteHash = null;
+                try { remoteHash = (await Http.GetStringAsync(sha256Url)).Trim(); }
+                catch { /* hash unavailable: fall through to structural validation */ }
+
+                if (remoteHash != null && remoteHash.Length == 64)
+                {
+                    var actualHash = ComputeFileSHA256(tempPath);
+                    if (!string.Equals(actualHash, remoteHash, StringComparison.OrdinalIgnoreCase))
+                        return "Update archive failed the SHA-256 check";
+                }
             }
 
-            onProgress?.Invoke(-1, "Installing update...");
+            // Validate: ZIP magic, then the GUI exe inside it (MZ header).
+            byte[] zipMagic = new byte[4];
+            await using (var verify = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                if (await verify.ReadAsync(zipMagic.AsMemory(0, 4)) < 4 ||
+                    zipMagic[0] != (byte)'P' || zipMagic[1] != (byte)'K' ||
+                    zipMagic[2] != 3 || zipMagic[3] != 4)
+                    return "Downloaded file is not a valid update archive";
+            }
+            using (var archive = System.IO.Compression.ZipFile.OpenRead(tempPath))
+            {
+                var entry = archive.GetEntry("HexorCloudRedirect.exe")
+                    ?? throw new InvalidDataException("update archive has no HexorCloudRedirect.exe");
+                using var exeStream = entry.Open();
+                var mz = new byte[2];
+                if (await exeStream.ReadAsync(mz.AsMemory(0, 2)) < 2 || mz[0] != (byte)'M' || mz[1] != (byte)'Z')
+                    return "Update archive does not contain a valid executable";
+            }
 
             var currentExe = Environment.ProcessPath;
             if (string.IsNullOrEmpty(currentExe))
                 return "Could not determine current executable path";
 
+            using (var archive = System.IO.Compression.ZipFile.OpenRead(tempPath))
+            {
+                var entry = archive.GetEntry("HexorCloudRedirect.exe")
+                    ?? throw new InvalidDataException("update archive has no HexorCloudRedirect.exe");
+                using var exeStream = entry.Open();
+                await using var fs = new FileStream(exePath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+                await exeStream.CopyToAsync(fs);
+            }
+
             var backupPath = currentExe + ".old";
 
-            // Swap: rename current -> .old, move downloaded -> current
+            // Swap: rename current -> .old, move extracted exe -> current
             try
             {
                 if (File.Exists(backupPath))
                     File.Delete(backupPath);
                 File.Move(currentExe, backupPath);
-                File.Move(tempPath, currentExe);
+                File.Move(exePath, currentExe);
             }
             catch (Exception ex)
             {
@@ -280,7 +297,12 @@ internal static class AppUpdater
         }
         finally
         {
-            try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
+            try
+            {
+                if (File.Exists(tempPath)) File.Delete(tempPath);
+                if (File.Exists(exePath)) File.Delete(exePath);
+            }
+            catch { }
         }
     }
 }

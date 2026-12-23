@@ -79,3 +79,19 @@ inline QString crDataDir()
 {
     return localNamespaceDir(xdgDataHome(), "CloudRedirect");
 }
+
+// Steam root, same probe order as the Linux hook (DetectSteamPath): the hook
+// lives here so LD_PRELOAD/HexorSteamTools find it without extra config.
+inline QString steamRootDir()
+{
+    const QString home = realHomePath();
+    QStringList candidates = {
+        home + "/.local/share/Steam",
+        home + "/.var/app/com.valvesoftware.Steam/.local/share/Steam",
+        home + "/.steam/debian-installation",
+        home + "/.steam/steam",
+    };
+    for (const QString& c : candidates)
+        if (QDir(c).exists()) return c;
+    return home + "/.local/share/Steam";
+}

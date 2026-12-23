@@ -3946,6 +3946,33 @@ static std::string ComputeFileSHA256(const std::string& path) {
     return result;
 }
 
+// SHA-256 of an in-memory buffer, lowercase hex.
+static std::string ComputeSha256Hex(const std::string& data) {
+    HCRYPTPROV hProv = 0;
+    HCRYPTHASH hHash = 0;
+    std::string result;
+    if (CryptAcquireContextW(&hProv, nullptr, nullptr, PROV_RSA_AES, CRYPT_VERIFYCONTEXT)) {
+        if (CryptCreateHash(hProv, CALG_SHA_256, 0, 0, &hHash)) {
+            if (CryptHashData(hHash, reinterpret_cast<const BYTE*>(data.data()),
+                              (DWORD)data.size(), 0)) {
+                BYTE hash[32];
+                DWORD hashLen = 32;
+                if (CryptGetHashParam(hHash, HP_HASHVAL, hash, &hashLen, 0)) {
+                    static const char hex[] = "0123456789abcdef";
+                    result.reserve(64);
+                    for (DWORD i = 0; i < hashLen; i++) {
+                        result += hex[hash[i] >> 4];
+                        result += hex[hash[i] & 0xF];
+                    }
+                }
+            }
+            CryptDestroyHash(hHash);
+        }
+        CryptReleaseContext(hProv, 0);
+    }
+    return result;
+}
+
 static void TryAutoUpdateDll() {
     LOG("[AutoUpdate] Checking for DLL update (local version: %s)...", CR_RELEASE_VERSION);
 
@@ -4048,9 +4075,9 @@ static void TryAutoUpdateDll() {
         std::string dllUrl, hashUrl;
         for (size_t j = 0; j < assets.size(); j++) {
             std::string name = assets[j]["name"].str();
-            if (name == "HexorCloudRedirect.dll")
+            if (name == "HexorCloudRedirect-windows.zip")
                 dllUrl = assets[j]["browser_download_url"].str();
-            else if (name == "HexorCloudRedirect.dll.sha256")
+            else if (name == "HexorCloudRedirect-windows.sha256")
                 hashUrl = assets[j]["browser_download_url"].str();
         }
         if (dllUrl.empty()) continue;
@@ -4062,7 +4089,7 @@ static void TryAutoUpdateDll() {
     }
 
     if (bestTag.empty()) {
-        LOG("[AutoUpdate] No suitable release found with HexorCloudRedirect.dll asset");
+        LOG("[AutoUpdate] No suitable release found with HexorCloudRedirect-windows.zip asset");
         WinHttpCloseHandle(hSession);
         return;
     }
@@ -4079,80 +4106,11 @@ static void TryAutoUpdateDll() {
         }
     }
 
-    // Compare local DLL hash against published hash; skip download if unchanged.
     std::string dllPath = GetDllPath();
-    if (!sha256DownloadUrl.empty() && !dllPath.empty()) {
-        std::string localHash = ComputeFileSHA256(dllPath);
-        if (!localHash.empty()) {
-            LOG("[AutoUpdate] Local DLL SHA-256: %s", localHash.c_str());
+    // Download the release zip (follows redirects); it holds our DLL plus the GUI.
+    const uint64_t kMaxUpdateZipBytes = 50ull * 1024 * 1024;
 
-            // Fetch published hash file
-            auto fetchSmallFile = [&](const std::string& fullUrl) -> std::string {
-                size_t schemeEnd = fullUrl.find("://");
-                if (schemeEnd == std::string::npos) return {};
-                size_t hostStart = schemeEnd + 3;
-                size_t pathStart = fullUrl.find('/', hostStart);
-                std::string host = (pathStart != std::string::npos)
-                    ? fullUrl.substr(hostStart, pathStart - hostStart) : fullUrl.substr(hostStart);
-                std::string path = (pathStart != std::string::npos) ? fullUrl.substr(pathStart) : "/";
-
-                auto wHost = HttpUtil::Widen(host);
-                auto wPath = HttpUtil::Widen(path);
-                HINTERNET hC = WinHttpConnect(hSession, wHost.c_str(), INTERNET_DEFAULT_HTTPS_PORT, 0);
-                if (!hC) return {};
-                HINTERNET hR = WinHttpOpenRequest(hC, L"GET", wPath.c_str(),
-                    nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE);
-                if (!hR) { WinHttpCloseHandle(hC); return {}; }
-                DWORD pol = WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS;
-                WinHttpSetOption(hR, WINHTTP_OPTION_REDIRECT_POLICY, &pol, sizeof(pol));
-
-                BOOL s = WinHttpSendRequest(hR, WINHTTP_NO_ADDITIONAL_HEADERS, 0, nullptr, 0, 0, 0);
-                if (s) s = WinHttpReceiveResponse(hR, nullptr);
-                std::string result;
-                if (s) {
-                    DWORD code = 0, cl = sizeof(code);
-                    WinHttpQueryHeaders(hR, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
-                        WINHTTP_HEADER_NAME_BY_INDEX, &code, &cl, WINHTTP_NO_HEADER_INDEX);
-                    if (code == 200) {
-                        DWORD a, g;
-                        while (WinHttpQueryDataAvailable(hR, &a) && a > 0) {
-                            if (result.size() + a > 4096) break;
-                            size_t o = result.size();
-                            result.resize(o + a);
-                            g = 0;
-                            WinHttpReadData(hR, &result[o], a, &g);
-                            result.resize(o + g);
-                        }
-                    }
-                }
-                WinHttpCloseHandle(hR);
-                WinHttpCloseHandle(hC);
-                return result;
-            };
-
-            std::string remoteHash = fetchSmallFile(sha256DownloadUrl);
-            // Trim
-            while (!remoteHash.empty() && (remoteHash.back() == '\n' || remoteHash.back() == '\r' || remoteHash.back() == ' '))
-                remoteHash.pop_back();
-
-            if (remoteHash.size() == 64) {
-                LOG("[AutoUpdate] Remote DLL SHA-256: %s", remoteHash.c_str());
-                if (localHash == remoteHash) {
-                    LOG("[AutoUpdate] DLL is up to date (hash match)");
-                    WinHttpCloseHandle(hSession);
-                    return;
-                }
-                LOG("[AutoUpdate] Hash mismatch, update needed");
-            } else {
-                LOG("[AutoUpdate] Could not fetch remote hash (%zu bytes), falling back to download",
-                    remoteHash.size());
-            }
-        }
-    }
-
-    // Download the DLL (follows redirects).
-
-    auto downloadDll = [&](const std::string& fullUrl) -> std::string {
+    auto downloadFile = [&](const std::string& fullUrl) -> std::string {
         size_t schemeEnd = fullUrl.find("://");
         if (schemeEnd == std::string::npos) return {};
         size_t hostStart = schemeEnd + 3;
@@ -4164,62 +4122,100 @@ static void TryAutoUpdateDll() {
         auto wHost = HttpUtil::Widen(host);
         auto wPath = HttpUtil::Widen(path);
 
-        HINTERNET hDlConn = WinHttpConnect(hSession, wHost.c_str(),
-            INTERNET_DEFAULT_HTTPS_PORT, 0);
-        if (!hDlConn) return {};
+        HINTERNET hC = WinHttpConnect(hSession, wHost.c_str(), INTERNET_DEFAULT_HTTPS_PORT, 0);
+        if (!hC) return {};
+        HINTERNET hR = WinHttpOpenRequest(hC, L"GET", wPath.c_str(),
+            nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE);
+        if (!hR) { WinHttpCloseHandle(hC); return {}; }
+        DWORD pol = WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS;
+        WinHttpSetOption(hR, WINHTTP_OPTION_REDIRECT_POLICY, &pol, sizeof(pol));
+        WinHttpSetTimeouts(hR, 5000, 5000, 60000, 60000);
 
-        HINTERNET hDlReq = WinHttpOpenRequest(hDlConn, L"GET", wPath.c_str(),
-            nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES,
-            WINHTTP_FLAG_SECURE);
-        if (!hDlReq) { WinHttpCloseHandle(hDlConn); return {}; }
-
-        DWORD policy = WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS;
-        WinHttpSetOption(hDlReq, WINHTTP_OPTION_REDIRECT_POLICY, &policy, sizeof(policy));
-        WinHttpSetTimeouts(hDlReq, 5000, 5000, 60000, 60000);
-
-        ok = WinHttpSendRequest(hDlReq, WINHTTP_NO_ADDITIONAL_HEADERS, 0, nullptr, 0, 0, 0);
-        if (ok) ok = WinHttpReceiveResponse(hDlReq, nullptr);
-
-        std::string dlBody;
+        BOOL ok = WinHttpSendRequest(hR, WINHTTP_NO_ADDITIONAL_HEADERS, 0, nullptr, 0, 0, 0);
+        if (ok) ok = WinHttpReceiveResponse(hR, nullptr);
+        std::string result;
         if (ok) {
-            DWORD dlStatus = 0, dlCodeLen = sizeof(dlStatus);
-            WinHttpQueryHeaders(hDlReq, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
-                WINHTTP_HEADER_NAME_BY_INDEX, &dlStatus, &dlCodeLen, WINHTTP_NO_HEADER_INDEX);
-            if (dlStatus == 200) {
-                DWORD a2, g2;
-                while (WinHttpQueryDataAvailable(hDlReq, &a2) && a2 > 0) {
-                    if (dlBody.size() + a2 > 10 * 1024 * 1024) { dlBody.clear(); break; } // 10MB cap
-                    size_t o2 = dlBody.size();
-                    dlBody.resize(o2 + a2);
-                    g2 = 0;
-                    WinHttpReadData(hDlReq, &dlBody[o2], a2, &g2);
-                    dlBody.resize(o2 + g2);
+            DWORD code = 0, cl = sizeof(code);
+            WinHttpQueryHeaders(hR, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
+                WINHTTP_HEADER_NAME_BY_INDEX, &code, &cl, WINHTTP_NO_HEADER_INDEX);
+            if (code == 200) {
+                DWORD a, g;
+                while (WinHttpQueryDataAvailable(hR, &a) && a > 0) {
+                    if (result.size() + a > kMaxUpdateZipBytes) { result.clear(); break; }
+                    size_t o = result.size();
+                    result.resize(o + a);
+                    g = 0;
+                    WinHttpReadData(hR, &result[o], a, &g);
+                    result.resize(o + g);
                 }
             } else {
-                LOG("[AutoUpdate] Download returned HTTP %u", dlStatus);
+                LOG("[AutoUpdate] Download returned HTTP %u", code);
             }
         }
-
-        WinHttpCloseHandle(hDlReq);
-        WinHttpCloseHandle(hDlConn);
-        return dlBody;
+        WinHttpCloseHandle(hR);
+        WinHttpCloseHandle(hC);
+        return result;
     };
 
-    std::string dllBytes = downloadDll(dllDownloadUrl);
+    // Extract the DLL from the zip. Returns false when the payload is not our zip.
+    auto extractDll = [](const std::string& zipBytes, std::string& out) -> bool {
+        mz_zip_archive zip{};
+        if (!mz_zip_reader_init_mem(&zip, zipBytes.data(), zipBytes.size(), 0)) return false;
+        int idx = mz_zip_reader_locate_file(&zip, "HexorCloudRedirect.dll", nullptr, 0);
+        if (idx < 0) { mz_zip_reader_end(&zip); return false; }
+        size_t uncompSize = 0;
+        void* raw = mz_zip_reader_extract_to_heap(&zip, (mz_uint)idx, &uncompSize, 0);
+        mz_zip_reader_end(&zip);
+        if (!raw) return false;
+        out.assign(static_cast<char*>(raw), static_cast<char*>(raw) + uncompSize);
+        mz_free(raw);
+        return true;
+    };
+
+    std::string zipBytes = downloadFile(dllDownloadUrl);
+    if (zipBytes.size() < 1024) {
+        LOG("[AutoUpdate] Downloaded zip too small (%zu bytes), aborting", zipBytes.size());
+        WinHttpCloseHandle(hSession);
+        return;
+    }
+
+    std::string dllBytes;
+    if (!extractDll(zipBytes, dllBytes)) {
+        LOG("[AutoUpdate] Downloaded file is not a zip with HexorCloudRedirect.dll, aborting");
+        WinHttpCloseHandle(hSession);
+        return;
+    }
+
     if (dllBytes.size() < 1024) {
-        LOG("[AutoUpdate] Downloaded DLL too small (%zu bytes), aborting", dllBytes.size());
+        LOG("[AutoUpdate] Extracted DLL too small (%zu bytes), aborting", dllBytes.size());
         WinHttpCloseHandle(hSession);
         return;
     }
 
     if (dllBytes[0] != 'M' || dllBytes[1] != 'Z') {
-        LOG("[AutoUpdate] Downloaded file is not a valid PE, aborting");
+        LOG("[AutoUpdate] Extracted file is not a valid PE, aborting");
         WinHttpCloseHandle(hSession);
         return;
     }
 
-    LOG("[AutoUpdate] Downloaded %zu bytes", dllBytes.size());
-    WinHttpCloseHandle(hSession);
+    // Skip when the published zip is unchanged. The hash covers the zip, so an
+    // unchanged zip means an unchanged DLL — one download answers both.
+    if (!sha256DownloadUrl.empty() && !dllPath.empty()) {
+        std::string remoteHash = downloadFile(sha256DownloadUrl);
+        if (remoteHash.size() > 64) remoteHash.resize(64);
+        const unsigned char kLF = 10, kCR = 13, kSP = 32;
+        while (!remoteHash.empty() &&
+               ((unsigned char)remoteHash.back() == kLF ||
+                (unsigned char)remoteHash.back() == kCR ||
+                (unsigned char)remoteHash.back() == kSP))
+            remoteHash.pop_back();
+        std::string localZipHash = ComputeSha256Hex(zipBytes);
+        if (remoteHash.size() == 64 && localZipHash == remoteHash) {
+            LOG("[AutoUpdate] Release zip unchanged, DLL update not needed");
+            WinHttpCloseHandle(hSession);
+            return;
+        }
+    }
 
     // Replace DLL on disk
     if (dllPath.empty()) {

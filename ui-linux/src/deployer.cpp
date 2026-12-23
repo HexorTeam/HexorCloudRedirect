@@ -57,20 +57,42 @@ static QString getSoVersion(const QString &path)
     return QString();
 }
 
-static bool isElf32Bit(const QString &path)
+static int elfClass(const QString &path)
 {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly))
-        return false;
-    
+        return -1;
+
     unsigned char header[5];
     if (f.read(reinterpret_cast<char*>(header), 5) != 5)
-        return false;
-    
+        return -1;
+
     if (header[0] != 0x7F || header[1] != 'E' || header[2] != 'L' || header[3] != 'F')
-        return false;
-    
-    return header[4] == ELFCLASS32;
+        return -1;
+
+    return header[4];
+}
+
+// Steam loads 64-bit hooks in steamrt64; the i386 build is the fallback.
+static bool isElf32Bit(const QString &path)
+{
+    return elfClass(path) == ELFCLASS32;
+}
+
+static bool isElf64Bit(const QString &path)
+{
+    return elfClass(path) == ELFCLASS64;
+}
+
+// Release layout: root .so next to the app, then x86/ and x64/ per-arch hooks.
+// x64 first; x86 only when no usable 64-bit hook shipped.
+static QString pickHook(const QString &root, const QString &name)
+{
+    QString x64 = root + "/x64/" + name;
+    if (isElf64Bit(x64)) return x64;
+    QString x86 = root + "/x86/" + name;
+    if (isElf32Bit(x86)) return x86;
+    return QString();
 }
 
 Deployer::Deployer(QObject *parent)
@@ -129,9 +151,11 @@ void Deployer::checkPrerequisites()
         }
     }
 
-    QString crDir = crDataDir();
+    // Hook lives in the Steam root so LD_PRELOAD and HexorSteamTools find it
+    // without config; the CLI is a UI helper and stays with the user's data.
+    QString crDir = steamRootDir();
     m_soDeployPath = crDir + "/HexorCloudRedirect.so";
-    m_cliDeployPath = crDir + "/HexorCloudRedirect_cli";
+    m_cliDeployPath = crDataDir() + "/HexorCloudRedirect_cli";
 
     QString appDir = QCoreApplication::applicationDirPath();
     QString bundledSo = QProcessEnvironment::systemEnvironment().value("CR_BUNDLED_SO");
@@ -139,16 +163,16 @@ void Deployer::checkPrerequisites()
 
     if (!bundledSo.isEmpty() && QFile::exists(bundledSo))
         m_soSourcePath = bundledSo;
-    else if (QFile::exists(appDir + "/HexorCloudRedirect.so"))
-        m_soSourcePath = appDir + "/HexorCloudRedirect.so";
-    else if (QFile::exists("/app/share/HexorCloudRedirect/HexorCloudRedirect.so"))
+    else
+        m_soSourcePath = pickHook(appDir, "HexorCloudRedirect.so");
+    if (m_soSourcePath.isEmpty() && QFile::exists("/app/share/HexorCloudRedirect/HexorCloudRedirect.so"))
         m_soSourcePath = "/app/share/HexorCloudRedirect/HexorCloudRedirect.so";
 
     if (!bundledCli.isEmpty() && QFile::exists(bundledCli))
         m_cliSourcePath = bundledCli;
-    else if (QFile::exists(appDir + "/HexorCloudRedirect_cli"))
-        m_cliSourcePath = appDir + "/HexorCloudRedirect_cli";
-    else if (QFile::exists("/app/share/HexorCloudRedirect/HexorCloudRedirect_cli"))
+    else
+        m_cliSourcePath = pickHook(appDir, "HexorCloudRedirect_cli");
+    if (m_cliSourcePath.isEmpty() && QFile::exists("/app/share/HexorCloudRedirect/HexorCloudRedirect_cli"))
         m_cliSourcePath = "/app/share/HexorCloudRedirect/HexorCloudRedirect_cli";
 
     m_alreadyDeployed = QFile::exists(m_soDeployPath);
@@ -237,15 +261,16 @@ bool Deployer::deploy()
         return false;
     }
 
-    if (!isElf32Bit(m_soSourcePath)) {
-        m_statusMessage = "Cannot deploy: HexorCloudRedirect.so is not 32-bit, your compile is bad.";
+    if (elfClass(m_soSourcePath) != ELFCLASS32 && elfClass(m_soSourcePath) != ELFCLASS64) {
+        m_statusMessage = "Cannot deploy: HexorCloudRedirect.so is not a valid ELF hook.";
         emit statusMessageChanged();
         emit deployCompleted(false);
         return false;
     }
 
-    QString crDir = crDataDir();
+    QString crDir = steamRootDir();
     QDir().mkpath(crDir);
+    QDir().mkpath(crDataDir());
 
     if (QFile::exists(m_soDeployPath)) {
         if (!QFile::remove(m_soDeployPath)) {
@@ -301,14 +326,15 @@ bool Deployer::update()
         return false;
     }
 
-    if (!isElf32Bit(m_soSourcePath)) {
-        m_statusMessage = "Cannot update: HexorCloudRedirect.so is not 32-bit, your compile is bad.";
+    if (elfClass(m_soSourcePath) != ELFCLASS32 && elfClass(m_soSourcePath) != ELFCLASS64) {
+        m_statusMessage = "Cannot update: HexorCloudRedirect.so is not a valid ELF hook.";
         emit statusMessageChanged();
         return false;
     }
 
-    QString crDir = crDataDir();
+    QString crDir = steamRootDir();
     QDir().mkpath(crDir);
+    QDir().mkpath(crDataDir());
 
     if (QFile::exists(m_soDeployPath)) {
         if (!QFile::remove(m_soDeployPath)) {
