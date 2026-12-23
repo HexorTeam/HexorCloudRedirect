@@ -7,8 +7,6 @@
 #include "deployer.h"
 #include "oauthservice.h"
 
-using namespace Qt::StringLiterals;
-
 #ifndef CR_VERSION
 #define CR_VERSION "2.0.5"
 #endif
@@ -53,10 +51,9 @@ int main(int argc, char *argv[])
     QObject::connect(&deployer, &Deployer::checkCompleted, &backend, &Backend::refreshStatus);
 
     // Load QML from the compiled-in resource
-    const QUrl url(u"qrc:/CloudRedirect/qml/Main.qml"_s);
-    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
-        &app, []() { qCritical("QML load failed"); exit(-1); },
-        Qt::QueuedConnection);
+    // QStringLiteral, not Qt::StringLiterals: Qt 6.2 on Ubuntu 22.04 lacks
+    // QQmlApplicationEngine::objectCreationFailed (added in 6.4).
+    const QUrl url(QStringLiteral("qrc:/CloudRedirect/qml/Main.qml"));
     engine.load(url);
 
     if (engine.rootObjects().isEmpty())
