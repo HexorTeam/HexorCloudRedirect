@@ -42,3 +42,12 @@ Releases include Windows app/library assets and Linux x64 app, hook, and CLI ass
 
 - [HexorCLI](https://github.com/HexorTeam/HexorCLI)
 - [HexorCloudRedirect releases](https://github.com/HexorTeam/HexorCloudRedirect/releases)
+
+## Reference & Credits
+- [https://github.com/OpenSteam001/OpenSteamTool](https://github.com/OpenSteam001/OpenSteamTool)
+- [https://github.com/crghofficial/cloudredirect](https://github.com/crghofficial/cloudredirect)
+- [https://github.com/madoiscool/LuaTools](https://github.com/madoiscool/LuaTools)
+- [https://github.com/madoiscool/BetterSteamTools](https://github.com/madoiscool/BetterSteamTools)
+- [https://github.com/madoiscool/CloudRedirect](https://github.com/madoiscool/CloudRedirect)
+- [https://github.com/AceSLS/SLSsteam](https://github.com/AceSLS/SLSsteam)
+- [https://github.com/SteamAutoCracks/Steam-auto-crack](https://github.com/SteamAutoCracks/Steam-auto-crack)
